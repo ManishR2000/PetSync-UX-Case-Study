@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetSync · UX case study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF8EE; --paper:#FFFDF8; --ink:#2A1B12; --soft:#6B5546; --line:#EADCC8;
+  --tan:#FF8A3D; --teal:#14A39A; --pink:#FF5C8A; --sun:#FFC93C;
+  --pe:#0F8E86; --pd:#D9601D; --pi:#C93D6B; --pp:#B88A06; --pt:#5A3A26;
+  --rail:248px; --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:Fredoka,Nunito,sans-serif;line-height:1.15;margin:0;font-weight:600}
+p{margin:0 0 12px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:8px}
+
+/* ---------- side trail ---------- */
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail);padding:26px 18px 20px 22px;border-right:2px dashed var(--line);background:var(--paper);display:flex;flex-direction:column;z-index:20;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px Fredoka;text-decoration:none}
+.logo svg{width:58px;height:42px}
+.logo small{display:block;font:700 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+#trail{list-style:none;margin:26px 0 0;padding:0 0 0 22px;position:relative;flex:1}
+#trail:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;border-left:3px dotted var(--line)}
+#trailFill{position:absolute;left:6px;top:6px;width:5px;border-radius:4px;background:linear-gradient(var(--pe),var(--pd),var(--pi),var(--pp),var(--pt));height:0;transition:height .2s}
+#walker{position:absolute;left:-8px;width:34px;height:34px;transition:top .2s;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.stop{position:relative;margin:0 0 14px}
+.stop>a{display:flex;align-items:center;gap:8px;text-decoration:none;font:600 16px Fredoka;color:var(--soft)}
+.stop>a:before{content:"";position:absolute;z-index:1;left:-24px;width:13px;height:13px;border-radius:50%;background:var(--paper);border:3px solid var(--c)}
+.stop .tag{font:800 10px Nunito;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c)}
+.stop ul{list-style:none;margin:4px 0 0;padding:0}
+.stop.on>a{color:var(--ink)}
+.stop.on>a:before{background:var(--c)}
+.stop li a{display:block;padding:2px 0 2px 10px;font-size:13px;color:var(--soft);text-decoration:none;border-left:2px solid transparent}
+.stop li a:hover{color:var(--c)}
+/* contents map */
+#contents{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:8px}
+#contents .cph{background:#fff;border:2px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:14px}
+#contents h4{font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+#contents h4 a{text-decoration:none}
+#contents ol{margin:8px 0 0;padding:0;list-style:none}
+#contents li a{display:flex;gap:6px;padding:4px 0;font-size:14px;font-weight:700;text-decoration:none;border-bottom:1px dashed var(--line)}
+#contents li a:hover{color:var(--c)}
+#contents li a span{color:var(--c);font:700 12px Fredoka;min-width:24px;padding-top:2px}
+/* paw cursor trail */
+.ptrail{position:fixed;z-index:60;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;background:var(--tan);-webkit-mask:var(--paw) center/contain no-repeat;mask:var(--paw) center/contain no-repeat;animation:pfade 1.1s ease-out forwards}
+@keyframes pfade{0%{opacity:.6;transform:var(--r) scale(1)}100%{opacity:0;transform:var(--r) scale(.6)}}
+.stop li a.on{color:var(--c);border-color:var(--c);font-weight:800}
+.railfoot{font-size:12px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px}
+#pillbar{display:none}
+
+main{margin-left:var(--rail)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 40px}
+
+/* ---------- cover ---------- */
+#cover{min-height:92vh;display:grid;align-items:center;padding:56px 0 40px;position:relative;overflow:hidden}
+#cover:before{content:"";position:absolute;inset:-20% -10% auto auto;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#FFE0C2 0,#FFF8EE 68%);z-index:0}
+.cv{display:grid;grid-template-columns:1.25fr .9fr;gap:36px;align-items:center;position:relative;z-index:1}
+.stamps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.stamp{display:inline-flex;align-items:center;gap:6px;font:800 12px Nunito;letter-spacing:.05em;text-transform:uppercase;padding:5px 11px;border-radius:99px;border:2px solid}
+.stamp.done{color:var(--pe);border-color:var(--pe);background:#E3F6F4}
+.stamp.prog{color:var(--pp);border-color:var(--pp);background:#FFF5D6}
+.stamp.next{color:var(--pi);border-color:var(--pi);background:#FFE6EE;border-style:dashed}
+.stamp.plain{color:var(--soft);border-color:var(--line);background:#fff}
+.cv h1{font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:-.01em}
+.cv h1 em{font-style:normal;color:var(--tan)}
+.lede{font-size:19px;color:var(--soft);max-width:560px;margin:18px 0 24px}
+.cta{display:inline-flex;gap:10px;align-items:center;background:var(--ink);color:#fff;text-decoration:none;font:600 17px Fredoka;padding:13px 22px;border-radius:99px}
+.cta svg{width:18px;height:18px;fill:#fff}
+.pets{position:relative;height:auto;display:grid;place-items:center}
+.heroimg{width:100%;max-width:460px;height:auto;animation:bob 5s ease-in-out infinite}
+.pets .big{position:absolute;width:250px;height:250px;left:0;bottom:30px;animation:bob 4s ease-in-out infinite}
+.pets .small{position:absolute;width:190px;height:190px;right:0;bottom:0;animation:bob 4s 1.2s ease-in-out infinite}
+.bubble{position:absolute;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:8px 14px;font:600 15px Fredoka;box-shadow:4px 4px 0 var(--ink)}
+.bubble.b1{left:150px;top:10px}.bubble.b2{right:10px;top:120px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.blink{animation:blink 5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+
+/* ---------- overview ---------- */
+#overview{padding:10px 0 60px}
+#ovGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid var(--ink);border-radius:var(--r);background:#fff;overflow:hidden}
+#ovGrid div{padding:18px 20px;border-right:2px dashed var(--line)}
+#ovGrid div:last-child{border-right:0}
+#ovGrid b{display:block;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.oneline{margin-top:22px;font:500 22px/1.4 Fredoka;max-width:820px}
+.oneline mark{background:linear-gradient(transparent 60%,#FFD9B8 0);color:inherit}
+
+/* ---------- phase bands ---------- */
+.band{position:relative;color:#fff;padding:70px 0 60px;overflow:hidden}
+.band.ph-e{background:var(--pe)}.band.ph-d{background:var(--pd)}.band.ph-i{background:var(--pi)}.band.ph-p{background:var(--pp)}.band.ph-t{background:var(--pt)}
+.band .num{font:700 clamp(90px,14vw,170px)/.8 Fredoka;opacity:.18;position:absolute;right:30px;bottom:-14px}
+.band .paws{position:absolute;inset:0;opacity:.08;background-image:var(--paw);background-size:46px;transform:rotate(-12deg) scale(1.4)}
+.band h2{font-size:clamp(36px,5vw,58px);font-weight:700}
+.band p.q{font:500 20px Fredoka;opacity:.92;max-width:640px;margin-top:10px}
+.band .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.band .chips a{color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.55);padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px}
+.band .chips a:hover{background:rgba(255,255,255,.16)}
+.ph-e{--c:var(--pe);--tint:#E3F6F4}.ph-d{--c:var(--pd);--tint:#FFEBDD}.ph-i{--c:var(--pi);--tint:#FFE6EE}.ph-p{--c:var(--pp);--tint:#FFF5D6}.ph-t{--c:var(--pt);--tint:#F3E7DD}
+.inner{padding:20px 0 30px}
+
+/* ---------- blocks ---------- */
+.blk{padding:54px 0 34px;border-bottom:2px dashed var(--line)}
+.blk:last-child{border-bottom:0}
+.bh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bh .no{font:700 13px Fredoka;color:#fff;background:var(--c);border-radius:10px;padding:3px 9px}
+.bh .lab{font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
+.blk h3{font-size:clamp(26px,3.4vw,38px);margin-bottom:10px;max-width:780px}
+.blk .sub{font-size:17.5px;color:var(--soft);max-width:720px;margin-bottom:24px}
+.note{font-size:13.5px;color:var(--soft);margin-top:16px;padding-left:12px;border-left:3px solid var(--line)}
+.hint{display:inline-flex;align-items:center;gap:6px;font:800 12px Nunito;letter-spacing:.05em;text-transform:uppercase;color:var(--c);margin-bottom:10px}
+.hint svg{width:14px;height:14px;fill:var(--c)}
+.card{background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.seg{display:inline-flex;gap:4px;padding:4px;background:#fff;border:2px solid var(--line);border-radius:99px;margin-bottom:18px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:7px 15px;border-radius:99px;font-weight:800;font-size:14px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff}
+details.dig{margin-top:18px;border:2px dashed var(--c);border-radius:16px;background:var(--paper)}
+details.dig summary{list-style:none;cursor:pointer;padding:12px 16px;font:600 16px Fredoka;color:var(--c);display:flex;align-items:center;gap:8px}
+details.dig summary::-webkit-details-marker{display:none}
+details.dig summary:before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font:700 16px Nunito;transition:transform .2s}
+details.dig[open] summary:before{transform:rotate(45deg)}
+details.dig .body{padding:0 18px 18px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.reveal.in{opacity:1;transform:none}
+
+/* why */
+.story{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}
+.story .letter{background:#fff;border-radius:var(--r);padding:26px 28px;border:2px solid var(--line);position:relative;font-size:17px}
+.story .letter:after{content:"";position:absolute;right:20px;top:-14px;width:58px;height:26px;background:#FFE3A3;opacity:.8;transform:rotate(4deg)}
+.story .sig{font:600 18px Fredoka;color:var(--c)}
+.saw{display:grid;gap:10px}
+.saw div{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:16px;padding:12px 14px;font-weight:700}
+.saw svg{flex:none;width:22px;height:22px;fill:var(--c);margin-top:2px}
+.name{margin-top:18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--r);padding:18px 22px}
+.name b{font:700 26px Fredoka}.name b span{color:var(--sun)}
+
+/* stats */
+.stat{background:#fff;border-radius:var(--r);padding:20px;border:2px solid var(--line);border-top:8px solid var(--c)}
+.stat .big{font:700 42px Fredoka;color:var(--c);line-height:1}
+.stat p{font-weight:700;margin:8px 0 6px}
+.stat small{color:var(--soft);font-size:12.5px;display:block}
+.bars{display:flex;align-items:flex-end;gap:18px;height:190px;padding:10px 6px 0;border-bottom:2px solid var(--ink)}
+.bars div{flex:1;background:var(--c);border-radius:12px 12px 0 0;position:relative;transition:height 1s}
+.bars div.f{background:repeating-linear-gradient(45deg,var(--c) 0 8px,#5FC4BC 8px 16px)}
+.bars span{position:absolute;top:-28px;left:0;right:0;text-align:center;font:700 18px Fredoka}
+.bars i{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-style:normal;font-weight:700;font-size:13px;color:var(--soft)}
+
+/* competitor */
+.prodrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.prodrow button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px}
+.prodrow button small{display:block;font-weight:700;font-size:11px;color:var(--soft)}
+.prodrow button[aria-pressed=true]{border-color:var(--c);background:var(--tint)}
+.pdet{display:grid;grid-template-columns:1fr 1.2fr;gap:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px}
+.kv dt{color:var(--soft);font-weight:700}.kv dd{margin:0;font-weight:700}
+.mx{overflow-x:auto;border-radius:var(--r);border:2px solid var(--line);background:#fff;margin-top:18px}
+.mx table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.mx th,.mx td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+.mx th:first-child,.mx td:first-child{text-align:left;padding-left:16px;font-weight:800;white-space:nowrap}
+.mx thead th{font:600 13px Fredoka;color:var(--soft);vertical-align:bottom}
+.mx thead tr.grp th{font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c);border-bottom:0}
+.mx td.sel,.mx th.sel{background:var(--tint)}
+.mx th.sel{color:var(--c);box-shadow:inset 0 3px 0 var(--c)}
+.ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:800;font-size:13px}
+.ic.y{background:#D5F2EF;color:#0B6E68}.ic.h{background:#FFF0C7;color:#8A6500}.ic.q{background:#EEE;color:#666}.ic.n{color:#C9B6A4}.ic.na{color:#C9B6A4}
+/* key highlight: assumed / found / decided / changed */
+.hl{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr;gap:0;margin:16px 0 8px;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff}
+.hl>div{padding:16px 18px;border-right:2px dashed var(--line);position:relative}
+.hl>div:last-child{border-right:0}
+.hl small{display:block;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.hl p{margin:0;font-size:15px;line-height:1.5}
+.hl .hl-a{background:var(--paper)}
+.hl .hl-d{background:var(--c);color:#fff;border-right:0}
+.hl .hl-d small{color:#fff;opacity:.85}
+.hl .hl-d p{font:500 17px/1.45 Fredoka}
+.hl .hl-c{background:var(--tint)}
+.how{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font:800 12px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.how:after{content:"";flex:1;border-top:2px dotted var(--line)}
+.crazy{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:16px}
+.crazy div{aspect-ratio:1/1.6;border:2px dashed var(--c);border-radius:10px;display:grid;place-items:center;font:600 13px Fredoka;color:var(--soft);background:var(--paper)}
+/* user flow chart */
+.fchart{margin-top:24px}
+.fstart{display:flex;justify-content:center;position:relative;padding-bottom:22px}
+.fstart:after{content:"";position:absolute;left:50%;bottom:0;height:22px;border-left:2px solid var(--ink)}
+.fn.home{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:9px 20px;font:600 16px Fredoka}
+.fn.home svg{width:30px;height:22px;filter:brightness(0) invert(1)}
+.flanes{display:grid;grid-template-columns:repeat(4,1fr);column-gap:14px;row-gap:22px;position:relative;padding-top:22px}
+.flanes:before{content:"";position:absolute;top:0;left:calc((100% - 42px) / 8 - 1px);right:calc((100% - 42px) / 8 - 1px);border-top:2px solid var(--ink)}
+.fL1{--col:1;--off:0}.fL2{--col:2;--off:0}.fL3{--col:3;--off:0}.fL4{--col:4;--off:0}
+.flanes>*{grid-column:var(--col);position:relative;z-index:1;margin:0 10px;min-width:0}
+.flbg{grid-row:calc(var(--off) + 1)/span 6;margin:0!important;z-index:0!important;background:color-mix(in srgb,var(--c) 7%,#fff);border:1.5px solid color-mix(in srgb,var(--c) 30%,#fff);border-radius:16px}
+.flbg:before{content:"";position:absolute;top:-24px;left:calc(50% - 1px);height:23px;border-left:2px solid var(--ink)}
+.r1{grid-row:calc(var(--off) + 1)}.r2{grid-row:calc(var(--off) + 2)}.r3{grid-row:calc(var(--off) + 3)}.r4{grid-row:calc(var(--off) + 4)}.r5{grid-row:calc(var(--off) + 5)}.r6{grid-row:calc(var(--off) + 6);margin-bottom:14px}
+.lh{display:flex;gap:8px;align-items:flex-start;padding-top:12px}
+.lh>span{flex:none;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:700 14px Fredoka;display:grid;place-items:center}
+.lh b{display:block;font:600 15px/1.2 Fredoka;color:var(--ink)}.lh small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.fn{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;font-size:13px;line-height:1.3;text-align:center;color:var(--ink)}
+.fn.arr:before{content:"";position:absolute;left:calc(50% - 1px);top:-21px;height:14px;border-left:2px solid var(--c)}
+.fn.arr:after{content:"";position:absolute;left:calc(50% - 5px);top:-8px;border:5px solid transparent;border-top-color:var(--c);border-bottom:0}
+.fn.dec{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);font-weight:700;gap:5px}
+.fn.dec b{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--c);color:#fff;font-size:11px}
+.fn.end{background:var(--c);border-color:var(--c);color:#fff;font-weight:700;border-radius:14px}
+.fpair{display:grid;grid-template-columns:1fr 1fr;column-gap:6px}
+.fpair>.fn{font-size:12px;padding:6px 5px}
+.fsplit{position:relative;padding-top:18px;row-gap:0}
+.fsplit:before{content:"";position:absolute;top:-22px;left:calc(50% - 1px);height:32px;border-left:2px solid var(--c)}
+.fsplit:after{content:"";position:absolute;top:9px;left:calc((100% - 6px) / 4 - 1px);right:calc((100% - 6px) / 4 - 1px);border-top:2px solid var(--c)}
+.fbr{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.fbr:before{content:"";position:absolute;top:-9px;left:calc(50% - 1px);height:9px;border-left:2px solid var(--c)}
+.fbr>.fn{flex:1;font-size:12px;padding:6px 5px;margin-top:14px}
+.fbr>.fn.arr:before{top:-15px;height:8px}
+.fyn{align-self:center;font:800 10px Nunito;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:#fff;border:1.5px solid var(--c);color:var(--c)}
+.fn.long{margin-top:44px}.fn.long.arr:before{top:-65px;height:58px}
+.flegend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--soft)}
+.flegend span{display:inline-flex;align-items:center;gap:6px}.flegend i{display:inline-block;width:22px;height:13px;border-radius:4px;border:1.5px solid var(--line);background:#fff}
+.flegend .lg-d{border:2px dashed var(--soft)}.flegend .lg-e{background:var(--soft);border-color:var(--soft);border-radius:99px}
+@media (max-width:1000px){.fL3{--col:1;--off:6}.fL4{--col:2;--off:6}.flanes{grid-template-columns:1fr 1fr;row-gap:22px}.fL3.flbg,.fL4.flbg{margin-top:12px!important}.fL3.r1,.fL4.r1{margin-top:12px}.flanes:before,.flbg:before{display:none}.fstart:after{display:none}}
+@media (max-width:560px){.flanes{grid-template-columns:1fr}.fL1,.fL2,.fL3,.fL4{--col:1}.fL2{--off:6}.fL3{--off:12}.fL4{--off:18}.fL2.flbg,.fL2.r1{margin-top:12px!important}}
+.scr.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:9/19;background:repeating-linear-gradient(135deg,var(--paper) 0 14px,#fff 14px 28px);border-radius:30px;color:var(--soft);text-align:center}
+.scr.soon svg{width:46px;height:46px;fill:var(--c);opacity:.7}.scr.soon b{font:600 20px Fredoka;color:var(--ink)}.scr.soon span{font-size:13px}
+.scrlist{margin:12px 0 0;padding:0;list-style:none}.scrlist li{position:relative;padding:8px 0 8px 22px;border-top:1.5px dashed var(--line);font-size:15.5px}
+.scrlist li:before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.soonpill{display:inline-block;margin-top:6px;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:99px;background:var(--c);color:#fff}
+#lofi .phone{position:relative;width:272px;padding:11px;border-radius:46px;background:var(--ink);box-shadow:0 0 0 2px #4a3426 inset,0 20px 40px rgba(42,27,18,.22)}
+#lofi .phone:before{content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);width:86px;height:25px;border-radius:99px;background:#0d0805;z-index:2}
+#lofi .phone:after{content:"";position:absolute;top:32px;left:50%;transform:translateX(24px);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a6a8a,#16202b);z-index:3}
+#lofi .phone .scr.soon{height:auto;aspect-ratio:9/19.5;border-radius:36px;width:100%}
+#lofi .states>div:first-child{position:relative}
+.takeaway{position:relative;margin:26px 0 0;padding:14px 18px 14px 20px;border-left:5px solid var(--c,var(--pd));background:color-mix(in srgb,var(--c,var(--pd)) 8%,#fff);border-radius:0 14px 14px 0}
+.takeaway small{display:block;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--pd));margin-bottom:4px}
+.takeaway p{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
+@media (max-width:860px){.hl{grid-template-columns:1fr 1fr}.hl>div:nth-child(2){border-right:0}.hl>div:nth-child(-n+2){border-bottom:2px dashed var(--line)}.crazy{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:560px){.hl{grid-template-columns:1fr}.hl>div{border-right:0;border-bottom:2px dashed var(--line)}}
+.concl{margin-top:30px;padding-top:26px;border-top:2px dashed var(--line)}
+.concl .card b{font:600 18px Fredoka;display:block;margin-bottom:6px;color:var(--c)}
+.concl .card p{margin:0}
+.concl .big-q{margin-top:16px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--soft);margin-top:10px}
+
+/* people */
+.funnel{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.funnel div{flex:1;min-width:170px;background:var(--tint);border-radius:18px;padding:14px 16px}
+.funnel b{font:700 34px Fredoka;color:var(--c);display:block;line-height:1}
+.people{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.person{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.person .av{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:var(--tint);border-radius:14px}
+.person .pop{position:relative;aspect-ratio:1;margin-top:-34px}
+.person .pop:before{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(180deg,color-mix(in srgb,var(--tint) 70%,#fff),var(--tint));border-radius:14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.04),0 6px 14px -8px rgba(60,30,10,.35)}
+.person .pop img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;clip-path:inset(-40px 0 0 0 round 0 0 14px 14px);filter:drop-shadow(0 8px 10px rgba(60,30,10,.22))}
+.people-pop{padding-top:34px}
+.person svg.av{width:54px;height:54px;background:none}
+.person b{font:600 18px Fredoka}
+.person .meta{font-size:12.5px;color:var(--soft);font-weight:700}
+.person q{font-size:14px;font-style:italic;quotes:"“" "”"}
+
+/* affinity */
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.col h4{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--c);margin-bottom:8px}
+.sticky{background:#FFF1A8;padding:12px 12px 10px;margin-bottom:10px;font-weight:800;font-size:14.5px;box-shadow:0 3px 0 rgba(0,0,0,.08);transform:rotate(var(--rot));transition:opacity .3s,filter .3s}
+.sticky:nth-child(3n){background:#FFD6E3}.sticky:nth-child(3n+1){background:#D6F2EE}
+.sticky .cnt{display:flex;gap:3px;margin-top:6px}
+.sticky .cnt i{width:10px;height:10px;border-radius:50%;background:rgba(42,27,18,.15)}
+.sticky .cnt i.on{background:var(--ink)}
+.sticky.dim{opacity:.25;filter:grayscale(1)}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r);overflow:hidden;font-size:14.5px}
+.tbl th{background:var(--c);color:#fff;text-align:left;padding:10px 14px;font:600 14px Fredoka}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td:first-child{font-weight:800}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--tint);color:var(--c);white-space:nowrap}
+.needs4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.needs4 div{border:2px solid var(--c);border-radius:18px;padding:14px;background:#fff}
+.needs4 b{display:block;font:600 17px Fredoka;margin:4px 0}
+.needs4 small{font:800 11px Nunito;letter-spacing:.08em;color:var(--c)}
+
+/* personas carousel */
+.car{display:grid;grid-auto-flow:column;grid-auto-columns:88%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.car>*{scroll-snap-align:start}
+.pcard{background:#fff;border:2px solid var(--ink);border-radius:26px;padding:22px;display:grid;grid-template-columns:150px 1fr;gap:20px;box-shadow:6px 6px 0 var(--c)}
+.pcard .who{text-align:center}
+.pcard .who svg{width:130px;height:130px}
+.pcard .pimg{display:block;width:150px;height:190px;margin:0 auto 10px;border-radius:20px;object-fit:cover;border:2px solid var(--ink)}
+.pcard .pimg.ph{display:grid;place-items:center;text-align:center;padding:10px;font-size:12px;font-weight:700;color:var(--soft);border:2px dashed var(--c);background:repeating-linear-gradient(135deg,var(--paper) 0 12px,var(--tint) 12px 24px)}
+.pcard .pimg.ph b{display:block;color:var(--ink);font:600 13px Fredoka}
+.pcard .who .mono{width:110px;height:110px;margin:10px auto;border-radius:50%;display:grid;place-items:center;background:var(--tint);font:700 44px Fredoka;color:var(--c)}
+.pcard h4{font-size:24px}
+.pcard .tagl{font-weight:800;color:var(--c);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.pcard blockquote{margin:10px 0;font:500 18px Fredoka;color:var(--c)}
+.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.pcols h5{margin:0 0 6px;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.pcols ul{margin:0;padding-left:18px;font-size:14px}
+.car{scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.cnav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.cnav .chev{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 2px 0 var(--line),0 0 0 2px var(--line) inset;transition:background .2s,color .2s,transform .2s}
+.cnav .chev:hover{background:var(--c);color:#fff;box-shadow:none;transform:translateY(-1px)}
+.cnav .chev svg{width:20px;height:20px}
+.dots{display:flex;gap:8px;align-items:center}
+.dots button{width:10px;height:10px;border-radius:99px;border:0;padding:0;background:var(--line);transition:width .25s,background .25s}
+.dots button[aria-current=true]{width:28px;background:var(--c)}
+
+/* problem */
+.moments{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#fff}
+.moments div{padding:20px;border-right:2px dashed var(--line)}
+.moments div:last-child{border-right:0}
+.moments small{font:800 12px Nunito;letter-spacing:.08em;color:var(--c)}
+.moments b{display:block;font:600 21px Fredoka;margin:6px 0}
+.big-q{margin:22px 0;padding:24px 28px;background:var(--c);color:#fff;border-radius:var(--r);font:500 22px/1.4 Fredoka}
+.big-q small{display:block;font:600 14px Nunito;opacity:.85;margin-top:8px}
+.hmw{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hmw button{text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;min-height:130px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s}
+.hmw button:hover{transform:translateY(-3px);border-color:var(--c)}
+.hmw b{font:600 16px Fredoka}
+.hmw .where{display:none;font-size:12px;font-weight:800;color:var(--c)}
+.hmw button[aria-expanded=true]{background:var(--tint);border-color:var(--c)}
+.hmw button[aria-expanded=true] .where{display:block}
+
+/* swot */
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sq{border-radius:var(--r);padding:18px 20px;background:#fff;border:2px solid var(--line);position:relative}
+.sq .L{position:absolute;right:16px;top:8px;font:700 54px Fredoka;opacity:.14}
+.sq h4{font-size:20px}.sq small{font-weight:800;font-size:11px;letter-spacing:.08em;color:var(--soft);text-transform:uppercase}
+.sq ul{margin:10px 0 0;padding-left:18px}
+.sq li{margin-bottom:6px}
+.sq .t{font-size:11.5px;font-weight:800;color:var(--c);margin-left:4px}
+.sq.s{background:#E3F6F4}.sq.w{background:#FFF5D6}.sq.o{background:#FFE6EE}.sq.th{background:#F3E7DD}
+
+/* ideate */
+.pool{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.theme{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px}
+.theme h4{font-size:16px;margin-bottom:8px}
+.theme .chipz{display:flex;flex-wrap:wrap;gap:6px}
+.theme .chipz span{font-size:13px;font-weight:700;padding:4px 9px;border-radius:10px;background:var(--tint)}
+.theme.spec{border-style:dashed;opacity:.85}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative}
+.qd{border-radius:20px;padding:16px;background:#fff;border:2px solid var(--line)}
+.qd h4{font-size:18px}.qd small{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--soft)}
+.qd ul{padding-left:18px;margin:8px 0 0;font-size:14.5px}
+.qd.a{border-color:var(--pe);background:#E3F6F4}.qd.b{border-color:var(--pp);background:#FFF5D6}.qd.d{border-style:dashed}
+.axis{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--soft);margin-top:8px}
+.filter{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.filter div{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:13px}
+.filter b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.lane{border-radius:20px;padding:16px;background:#fff;border:2px solid var(--line)}
+.lane .p{font:700 30px Fredoka;color:var(--c)}
+.lane h4{font-size:16px;margin:2px 0 4px}
+.lane small{font-weight:700;color:var(--soft);font-size:12.5px}
+.lane ul{padding-left:18px;font-size:14px;margin:10px 0 0}
+.lane.p0{background:var(--c);color:#fff;border-color:var(--c)}.lane.p0 .p,.lane.p0 small{color:#fff}
+.lane.p3{border-style:dashed;opacity:.85}
+
+/* IA */
+.ia{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.phone{width:280px;margin:auto;background:var(--ink);border-radius:40px;padding:12px;box-shadow:0 20px 40px rgba(42,27,18,.2)}
+.scr{background:var(--paper);border-radius:30px;height:520px;overflow:hidden;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.scr .top{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.scr .body{flex:1;padding:0 14px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.wf{background:#fff;border:1.5px solid #D9CBB8;border-radius:14px;padding:10px;font-size:12.5px;font-weight:700}
+.wf.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wf .ln{height:7px;border-radius:4px;background:#E8DCCB;margin-top:6px}
+.wf .row{display:flex;gap:6px;margin-top:6px}.wf .row span{flex:1;height:34px;border-radius:9px;background:var(--cream);border:1.5px dashed #D9CBB8;font-size:10px;display:grid;place-items:center}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1.5px solid #D9CBB8;background:#fff;padding:8px 4px 14px}
+.nav button{border:0;background:none;font-size:10.5px;font-weight:800;color:#9C8670;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button i{width:20px;height:20px;border-radius:7px;background:#E8DCCB;display:block}
+.nav button.plus i{width:34px;height:34px;border-radius:50%;background:var(--tan);margin-top:-18px;box-shadow:0 0 0 4px #fff;display:grid;place-items:center;color:#fff;font-style:normal;font-size:20px}
+.nav button[aria-pressed=true]{color:var(--c)}.nav button[aria-pressed=true] i{background:var(--c)}
+.iainfo h4{font-size:26px}
+.iainfo ul{columns:2;padding-left:18px;font-weight:700}
+.menu{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu div{background:var(--tint);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.menu b{display:block}
+
+/* flows */
+.steps{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px}
+.step{flex:0 0 170px;scroll-snap-align:start;position:relative}
+.step .mini{height:230px;border-radius:22px;background:#fff;border:2px solid var(--ink);padding:10px;display:flex;flex-direction:column;gap:6px}
+.step.sk .mini{border-style:dashed;background:var(--paper)}
+.step .mini .id{font:700 11px Nunito;color:var(--soft)}
+.step .mini .t{font:600 16px Fredoka}
+.step .mini .ln{height:8px;border-radius:4px;background:#EFE4D4}
+.step .mini .bx{flex:1;border-radius:12px;background:var(--tint)}
+.step p{font-size:13px;margin:8px 0 0;font-weight:700}
+.step:not(:last-child):after{content:"→";position:absolute;right:-13px;top:100px;font-weight:800;color:var(--c)}
+.step .n{position:absolute;left:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:var(--c);color:#fff;font:700 13px Fredoka;display:grid;place-items:center}
+
+/* states + screens */
+.states{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:center}
+.slot{aspect-ratio:9/19;border-radius:22px;border:2px dashed var(--c);background:repeating-linear-gradient(135deg,var(--paper) 0 12px,#FFF3E4 12px 24px);display:grid;place-items:center;text-align:center;padding:10px;font-weight:800;font-size:12.5px;color:var(--soft);overflow:hidden}
+.slot img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.slot b{display:block;color:var(--ink);font:600 14px Fredoka}
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.mod{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center}
+.mod .slot{border-radius:12px;font-size:10px}
+.mod b{font:600 16px Fredoka}.mod small{display:block;color:var(--soft);font-size:12.5px;font-weight:700}
+
+/* prototype/test */
+.paper{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.paper div{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;position:relative}
+.paper div:before{content:"";position:absolute;top:-10px;left:50%;width:54px;height:20px;margin-left:-27px;background:#FFE3A3;opacity:.85;transform:rotate(-3deg)}
+.paper b{font:600 18px Fredoka;display:block;margin-bottom:4px}
+.pending{border:3px dashed var(--c);border-radius:var(--r);padding:26px;text-align:center;background:var(--paper)}
+.pending h4{font-size:22px;margin:8px 0}
+.pending svg{width:90px;height:90px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi .v{font:700 30px Fredoka;color:var(--c)}
+.kpi b{font-size:15px}.kpi small{color:var(--soft);font-size:13px}
+.kpi .pill{align-self:flex-start}
+.north{margin-top:16px;background:var(--c);color:#fff;border-radius:20px;padding:16px 20px;font:500 19px Fredoka}
+
+/* closing */
+#closing{background:var(--ink);color:#fff;padding:70px 0}
+#closing h2{font-size:clamp(34px,4.6vw,52px)}
+#closing .grid3 div{background:rgba(255,255,255,.07);border-radius:20px;padding:18px}
+#closing b{font:600 18px Fredoka;color:var(--sun);display:block;margin-bottom:6px}
+#closing .learn{margin:0;padding:0;list-style:none;counter-reset:l;display:grid;gap:10px}
+#closing .learn li{counter-increment:l;position:relative;background:rgba(255,255,255,.07);border-radius:16px;padding:14px 16px 14px 66px;min-height:64px}
+#closing .learn li:before{content:counter(l);position:absolute;left:16px;top:14px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--sun);color:var(--ink);font:700 18px Fredoka}
+#closing .learn b{display:inline;font:600 17px Fredoka;color:var(--sun);margin:0}
+#closing .road{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 30px}
+#closing .road span{border:2px solid rgba(255,255,255,.3);border-radius:99px;padding:6px 14px;font-weight:700}
+#closing .road span.done{background:var(--pe);border-color:var(--pe)}
+#closing .road span.now{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+footer{padding:26px 0 40px;text-align:center;color:var(--soft);font-size:13px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .rail{display:none}
+  main{margin-left:0}
+  #pillbar{display:flex;position:sticky;top:0;z-index:30;gap:6px;overflow-x:auto;padding:10px 14px;background:rgba(255,253,248,.96);border-bottom:2px dashed var(--line)}
+  #pillbar a{flex:none;text-decoration:none;font:600 14px Fredoka;padding:6px 13px;border-radius:99px;border:2px solid var(--c);color:var(--c)}
+  #pillbar a.on{background:var(--c);color:#fff}
+  #pillbar .lg{border:0;color:var(--ink);padding-left:0;display:flex;align-items:center;gap:6px}
+  #pillbar .lg svg{width:34px;height:24px}
+  #contents{grid-template-columns:repeat(3,1fr)}
+  html{scroll-padding-top:64px}
+}
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .cv,.story,.pdet,.ia,.states{grid-template-columns:1fr}
+  .pets{height:300px;max-width:380px}
+  .pets .big{width:200px;height:200px}.pets .small{width:150px;height:150px}
+  #ovGrid{grid-template-columns:1fr 1fr}
+  #ovGrid div:nth-child(2){border-right:0}
+  #ovGrid div:nth-child(-n+2){border-bottom:2px dashed var(--line)}
+  .grid3,.grid4,.people,.wall,.needs4,.hmw,.pool,.lanes,.kpis,.paper,.mods,.moments{grid-template-columns:1fr 1fr}
+  .moments div{border-right:0;border-bottom:2px dashed var(--line)}
+  .pcard{grid-template-columns:1fr}
+  .pcols{grid-template-columns:1fr}
+  .filter{grid-template-columns:1fr 1fr}
+  .car{grid-auto-columns:94%}
+}
+@media (max-width:560px){
+  .grid2,.grid3,.grid4,.people,.wall,.needs4,.hmw,.pool,.lanes,.kpis,.paper,.mods,.moments,.swot,.quad,.filter{grid-template-columns:1fr}
+  #ovGrid{grid-template-columns:1fr}
+  #ovGrid div{border-right:0!important;border-bottom:2px dashed var(--line)}
+  .iainfo ul{columns:1}
+  .menu{grid-template-columns:1fr}
+  #contents{grid-template-columns:1fr}
+  .band .num{font-size:90px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="dog" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(80,40,0,.15)"/>
+      <path d="M24 36c-6 10-8 30 2 38 6-6 8-22 6-34z" fill="#A0602E"/><path d="M96 36c6 10 8 30-2 38-6-6-8-22-6-34z" fill="#A0602E"/>
+      <ellipse cx="60" cy="62" rx="34" ry="36" fill="#E9A262"/>
+      <ellipse cx="60" cy="78" rx="20" ry="16" fill="#FFE3C4"/>
+      <g class="blink" style="transform-origin:60px 56px"><circle cx="46" cy="56" r="5" fill="#2A1B12"/><circle cx="74" cy="56" r="5" fill="#2A1B12"/><circle cx="47.5" cy="54.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="54.5" r="1.6" fill="#fff"/></g>
+      <ellipse cx="60" cy="70" rx="7" ry="5" fill="#2A1B12"/>
+      <path d="M53 80q7 6 14 0" fill="none" stroke="#2A1B12" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M57 84q3 8 6 0z" fill="#FF5C8A"/>
+      <rect x="32" y="92" width="56" height="10" rx="5" fill="#14A39A"/><rect x="54" y="94" width="12" height="12" rx="3" fill="#FFC93C"/><circle cx="60" cy="100" r="2" fill="#2A1B12"/>
+    </symbol>
+    <symbol id="cat" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="112" rx="32" ry="5" fill="rgba(80,40,0,.15)"/>
+      <path d="M26 46L30 12l26 22z" fill="#6E6A73"/><path d="M94 46L90 12 64 34z" fill="#6E6A73"/>
+      <path d="M32 40l2-18 14 12z" fill="#FFC7D8"/><path d="M88 40l-2-18-14 12z" fill="#FFC7D8"/>
+      <ellipse cx="60" cy="64" rx="36" ry="34" fill="#8C8892"/>
+      <ellipse cx="60" cy="78" rx="18" ry="13" fill="#E9E4EC"/>
+      <g class="blink" style="transform-origin:60px 58px"><ellipse cx="45" cy="58" rx="5" ry="6" fill="#9BE36D"/><ellipse cx="75" cy="58" rx="5" ry="6" fill="#9BE36D"/><rect x="44" y="53" width="2.2" height="10" rx="1" fill="#2A1B12"/><rect x="74" y="53" width="2.2" height="10" rx="1" fill="#2A1B12"/></g>
+      <path d="M56 70h8l-4 4z" fill="#FF8FB0"/><path d="M60 74q-4 5-9 3M60 74q4 5 9 3" fill="none" stroke="#2A1B12" stroke-width="2.2" stroke-linecap="round"/>
+      <g stroke="#2A1B12" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M40 72l-16-3M40 76l-16 2M80 72l16-3M80 76l16 2"/></g>
+      <rect x="34" y="92" width="52" height="9" rx="4.5" fill="#FF5C8A"/><circle cx="60" cy="102" r="5" fill="#FFC93C"/>
+    </symbol>
+    <symbol id="logo" viewBox="40 180 945 665"><path fill="#F9A303" d="M688.11 269.94C699.55 268.25 707.04 265.93 713.42 255.87C734.05 223.32 761.95 198.18 802.23 191.79C811.24 190.31 820.37 189.73 829.49 190.06L829.66 250.03C829.66 258.78 829.17 272.47 829.69 280.71C864.23 294.23 892.27 320.72 902.71 356.6C910.95 384.91 910.64 385.44 934.46 403.38C943.88 410.42 953.25 417.53 962.58 424.71C966.36 427.62 971.96 431.65 975.38 434.67L956.22 491.11C951.18 506.23 944.51 530.73 936.43 543.54C921.73 566.84 887.91 586.75 860.55 588.59C835.34 590.29 812.69 592.6 790.9 607.94C788.07 593.44 789.83 578.42 795.94 564.96C797.23 562.18 800.44 558.24 800.91 555.73C812.11 551.32 824 548.87 835.91 547.28C844.24 546.17 852.74 546.07 861.01 544.57C881.25 540.89 898.9 528.87 907.27 509.77C911.37 500.42 914.08 490.09 917.19 480.36C919.39 473.48 922.33 466.21 923.63 459.12C924.1 456.59 924.36 453.88 923.46 451.41C920.41 443.07 893.21 428.41 884.66 419.04C870.84 403.89 871.1 392.81 865.07 374.93C860.31 360.82 852.12 348.43 841.46 338.08C834.98 331.79 826.68 326.72 818.74 322.44C809.7 317.56 795.37 314.38 790.59 304.34C789.33 301.7 788.71 298.45 788.37 295.54C787.5 288.25 787.9 280.54 787.66 273.19C787.31 262.66 786.43 252.12 786.47 241.59C769.18 249.75 755.7 264.11 747.04 281.01C744.84 285.31 742.08 292.76 740.08 296.2C729.63 297.74 724.34 298.56 714.31 302.47C706.14 287.28 700.42 280.96 688.11 269.94Z"/><path fill="#F9A303" d="M358.775 351.67C372.602 341.88 389.916 332.29 407.167 331.1C398.73 346.04 398.077 366.85 402.347 383.24C409.826 411.95 432.48 428.84 453.09 448.77C477.28 472.17 501.46 496.35 525.81 519.55L564.33 556.05C571.91 563.36 581.27 572.32 588.1 580.27C615.59 612.23 642.54 668.66 644.17 711.23C630.29 713.17 611.93 721.59 601.83 731.12C602.03 686.29 585.79 642.94 556.17 609.27C548.48 600.43 535.74 588.67 527.09 580.24C515.98 569.28 504.79 558.41 493.51 547.63C468.3 523.42 443.27 499.02 418.427 474.44C393.047 449.63 370.744 432.49 361.397 395.64C359.467 388.03 354.821 358.31 358.775 351.67Z"/><path fill="#F9A303" d="M140.015 486.62C179.593 509.98 198.23 496.68 240.292 502.27C293.719 509.38 339.525 554.74 353.193 606.21C358.309 625.48 359.107 645.7 355.887 665.37C352.984 683.09 346.561 696.94 339.714 713.16L323.463 750.77C315.583 768.55 306.992 789.43 299.53 807.52C295.261 816.46 291.507 826.23 287.866 835.47C273.249 835.58 254.232 836.12 239.904 835.39C242.35 828.55 246.567 819.85 249.51 812.96L290.678 718.1C298.743 699.23 309.526 678.64 312.919 658.49C323.07 598.24 274.675 541.67 213.069 544.64C205.514 545 183.872 545.17 176.619 543.72C175.905 542.87 175.509 542.52 174.701 541.79C160.444 528.92 148.597 515.27 142.822 496.52C141.914 493.57 140.132 489.63 140.015 486.62Z"/><path fill="#F9A303" d="M299.53 807.52C295.261 816.46 291.507 826.23 287.866 835.47C273.249 835.58 254.232 836.12 239.904 835.39C242.35 828.55 246.567 819.85 249.51 812.96C261.743 813.76 272.394 813.27 284.522 810.92C289.396 809.97 294.08 808.46 298.935 807.62L299.53 807.52Z"/><path fill="#F9A303" d="M134.114 318.25C163.834 315.77 169.14 310.51 180.557 284.02C217.81 197.59 324.2 168.65 405.076 210.99C419.811 218.67 437.28 231.77 448.51 245.06C427.91 246.66 417.964 250.18 399.394 259.61C374.645 241.73 337.204 232.28 307.128 237.33C275.806 242.59 248.93 257.17 230.31 283.24C221.241 295.94 219.317 303.12 213.13 316.66C203.344 338.07 180.128 352.15 157.503 355.98C148.601 357.48 137.382 358.15 128.12 358.28C133.289 345.84 134.11 331.5 134.114 318.25Z"/><path fill="#F9A303" d="M176.619 543.72C152.928 541.51 125.91 529.15 107.384 514.36C75.87 489.22 57.047 451.87 52.335 412.13C51.11 401.79 50.19 393.39 49.688 383.02C48.915 367.05 45.371 351.84 56.203 338.08C68.608 322.33 85.356 323.18 103.37 321.49C113.629 320.52 123.878 319.44 134.114 318.25C134.11 331.5 133.289 345.84 128.12 358.28C123.135 371.49 117.015 384.44 104.624 392.31C95.436 398.16 96.128 401.58 97.445 411.07C101.076 437.21 108.598 460.69 129.491 478.38C132.696 481.09 136.875 483.87 140.015 486.62C140.132 489.63 141.914 493.57 142.822 496.52C148.597 515.27 160.444 528.92 174.701 541.79C175.509 542.52 175.905 542.87 176.619 543.72Z"/><path fill="#F9A303" d="M545.37 285.15C602.71 230.94 692.11 256.81 712.91 332.18C716.37 344.71 716.9 356.2 716.43 369.08C715.47 391.07 708.48 412.37 696.23 430.65C686.53 426.89 668.6 411.97 661.24 404.61C671.74 383.8 678.13 363.47 670.65 340.4C665.83 325.64 655.37 313.39 641.56 306.31C627.03 298.85 610.1 297.59 594.62 302.8C585.99 305.66 580.22 308.93 572.97 314.25C563.77 305.07 554.21 294.76 545.37 285.15Z"/><path fill="#F9A303" d="M358.775 351.67C360.124 325.59 373.446 300.4 392.438 282.79C411.87 264.83 437.61 255.28 464.06 256.22C496.15 257.67 516.09 269.91 536.9 292.78C528.55 301.9 517.54 316.62 512.6 327.6C500.96 312.29 486.51 302.12 467.1 299.47C451.94 297.29 436.55 301.32 424.39 310.64C416.529 316.67 411.726 322.45 407.167 331.1C389.916 332.29 372.602 341.88 358.775 351.67Z"/><path fill="#F9A303" d="M661.24 404.61C668.6 411.97 686.53 426.89 696.23 430.65C685 447.24 659.89 469.41 644.92 484.31L596.88 532.15C590.49 538.48 584.24 545.08 577.67 551.2C570.61 546.03 553.43 529.4 547.02 522.7C551.12 517.38 566.2 503.34 571.56 498.07L614.66 455.13L636.94 433.24C647.48 422.89 653.08 417.07 661.24 404.61Z"/><path fill="#F9A303" d="M741.31 673.53C729.13 709.16 733 746.9 749.37 780.55C755.91 793.98 765.37 807.41 773.32 820.13C776.23 824.79 780.56 830.69 783.07 835.42C766 835.45 748.07 835.76 731.07 835.49C726.78 827.79 721.99 820.36 717.76 812.76C701.81 784.11 691.9 757.08 691.23 723.89C691.07 715.66 691.81 709.12 691.89 701.39C704.94 697.32 717.25 691.17 728.34 683.17C732.54 680.18 736.53 676.58 740.78 673.86L741.31 673.53Z"/><path fill="#F9A303" d="M691.89 701.39C694.95 678.88 700.48 658.2 710.52 637.71C728.68 600.67 761.59 569.15 800.91 555.73C800.44 558.24 797.23 562.18 795.94 564.96C789.83 578.42 788.07 593.44 790.9 607.94C768.53 623.57 748.06 646.49 741.31 673.53L740.78 673.86C736.53 676.58 732.54 680.18 728.34 683.17C717.25 691.17 704.94 697.32 691.89 701.39Z"/><path fill="#F9A303" d="M644.17 711.23C646.99 754.81 636.58 798.22 614.29 835.77C602.34 835.56 590.39 835.51 578.44 835.61C573.71 835.63 565.46 835.98 561.06 835.69C572.18 820.19 584.26 803.61 591.31 785.78C597.58 769.93 601.95 748.39 601.83 731.12C611.93 721.59 630.29 713.17 644.17 711.23Z"/><path fill="#F9A303" d="M536.9 292.78C545.8 302.26 556.4 312.8 564.35 322.82C548.84 345.95 545.06 355.24 537.37 382.22C531.73 361.2 525.84 345.26 512.6 327.6C517.54 316.62 528.55 301.9 536.9 292.78Z"/><path fill="#F9A303" d="M306.889 314.4C310.373 317.59 314.06 321.36 317.461 324.69C309.296 335.01 293.858 344.01 280.781 345.64C264.328 347.7 251.462 343.28 238.507 333.64C235.105 330.94 231.841 328.41 228.634 325.48C231.548 322.14 236.424 317.89 239.867 315.08C249.852 324.49 257.53 330.38 272.006 330.64C287.143 330.92 296.513 324.4 306.889 314.4Z"/><path fill="#F9A303" d="M778.35 381.84C780.28 383.13 783.23 386.35 785.24 388C797.66 398.23 815.77 401.71 830.72 395.21C835.81 393 839.45 389.85 843.66 386.37L854.13 396.94C851.05 399.81 849.3 401.28 845.92 403.77C836.66 410.3 825.63 413.86 814.3 413.99C795.42 414.09 780.7 404.77 767.74 391.94C770.96 388.59 774.91 384.91 778.35 381.84Z"/></symbol>
+    <symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.2" ry="4.4"/><ellipse cx="5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="19" cy="10" rx="2.2" ry="2.8"/></symbol>
+  </defs>
+</svg>
+
+
+<aside class="rail" aria-label="Case study trail">
+  <a class="logo" href="#cover"><svg viewBox="0 0 945 665" aria-hidden="true"><use href="#logo"/></svg><span>PetSync<small>UX case study</small></span></a>
+  <ol id="trail"><span id="trailFill"></span><svg id="walker" viewBox="0 0 120 120" aria-hidden="true"><use href="#dog"/></svg></ol>
+</aside>
+<nav id="pillbar" aria-label="Phases"></nav>
+
+<main>
+<header id="cover">
+  <div class="wrap cv">
+    <div>
+      <div class="stamps"><span class="stamp plain">Self-initiated · India · 2026</span></div>
+      <h1>PetSync: your pet’s health, <em>synced</em></h1>
+      <p class="lede">A mobile app and smart collar for dog and cat owners in India. It turns collar data into a plain health status, keeps every pet’s vaccines and records in one place, and helps owners reach a nearby vet. GPS is there for pets that roam, never forced on those that don’t.</p>
+      <a class="cta" href="#overview"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Start the walk</a>
+    </div>
+    <div class="pets">
+      <img class="heroimg" src="assets/img/hero.webp" alt="A Pomeranian and a Persian cat wearing PetSync smart collars, with icons for location, health and vaccinations">
+    </div>
+  </div>
+</header>
+
+<section id="overview">
+  <div class="wrap">
+    <div id="ovGrid" class="reveal">
+      <div><b>My role</b>End-to-end UX/UI designer, solo</div>
+      <div><b>Timeline</b>2 months, self-initiated</div>
+      <div><b>Tools</b>Google Forms, Excel, Miro, Figma, FigJam, Illustrator</div>
+      <div><b>Output so far</b>172 lo-fi screens across 9 modules, paper prototype</div>
+    </div>
+    <p class="oneline reveal">Owners in India keep pet care in paper cards, WhatsApp photos and memory. <mark>PetSync brings health signals, records and local help into one app,</mark> so care stops feeling like guesswork.</p>
+    <details class="dig scope reveal" style="--c:var(--tan)"><summary>Scope: this is a UX/UI case study, so the collar hardware is assumed</summary><div class="body">
+      <p>PetSync is a design project, not a hardware project. I didn’t design or research the collar itself. The hardware would come from a partner maker, and for this case study I assumed it can do the following:</p>
+      <div class="grid3">
+        <div class="card"><b>Vitals and activity</b><p>Tracks heart rate, breathing, activity and rest at a level of accuracy good enough to show trends.</p></div>
+        <div class="card"><b>Battery up to 2 weeks</b><p>Charges every couple of weeks, with battery level shown in the app.</p></div>
+        <div class="card"><b>Sync and GPS</b><p>Syncs to the phone over Bluetooth. A cellular GPS module works on the optional GPS plan.</p></div>
+      </div>
+      <p class="note">These are design assumptions, not tested specs. The research did show real limits in today’s collars, so the app never makes diagnostic claims and always shows when data last synced.</p>
+    </div></details>
+  </div>
+</section>
+
+<!-- ================= EMPATHIZE ================= -->
+<section class="band ph-e" id="empathize" data-phase="e"><div class="paws"></div><div class="wrap"><h2>01 · Empathize</h2><p class="q">Understand the owners, the market and what already exists before drawing a single screen.</p><div class="chips"></div></div><div class="num">01</div></section>
+<div class="inner ph-e" data-phase="e"><div class="wrap">
+
+<article class="blk" id="why-petsync" data-phase="e" data-title="Why PetSync">
+  <div class="bh"><span class="no">1.1</span><span class="lab">Why I started PetSync</span></div>
+  <h3>I was the user before I was the designer</h3>
+  <div class="story">
+    <div class="letter reveal">
+      <p>I’m a pet lover. It started with caring for street dogs near home, and later I adopted a native cat. When she needed care, I struggled to find a nearby hospital and to know whether it was even open. I wasn’t clear on which vaccines she needed or when. Searching Google and asking ChatGPT gave me pieces, never one clear page.</p>
+      <p>Friends with pets had the same story: missed vaccine dates, worry about where their dog had wandered, and no reliable way to find a good doctor. Everything was scattered across apps, phone reminders and word of mouth.</p>
+      <p>So I visited local pet stores and small vet clinics and asked about their side. They told me they struggle to be seen, even in their own neighbourhood, and depend on calls and walk-ins.</p>
+      <p class="sig">Manish, designer</p>
+    </div>
+    <div>
+      <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>What I kept seeing</div>
+      <div class="saw reveal">
+        <div><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Help is hard to find at night, and opening hours are unclear</div>
+        <div><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Small health signs get missed until they’re obvious</div>
+        <div><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Vaccine dates slip between paper cards and memory</div>
+        <div><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Local clinics and shops struggle to be found</div>
+      </div>
+    </div>
+  </div>
+  <div class="name reveal"><b>Pet<span>Sync</span></b><span>The name is the promise: your pet’s health data, location and care, all synced with you in one app.</span></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I started from my own experience as a pet owner, then tested it beyond myself through informal talks with friends who own pets and in-person visits to local pet stores and small vet clinics. Hearing both sides showed the problem had two ends, so I scoped PetSync for owners and local care providers from day one.</p></div>
+</article>
+
+<article class="blk" id="secondary" data-phase="e" data-title="Secondary research">
+  <div class="bh"><span class="no">1.2</span><span class="lab">Secondary research</span></div>
+  <h3>A collar can’t diagnose, so the app shouldn’t pretend to</h3>
+  <p class="sub">Research from India and beyond shows why everyday care is hard.</p>
+  <div class="grid4" id="stats"></div>
+  <p class="note">Different studies and samples. The collar study followed only five dogs.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I ran desk research across consumer surveys and peer-reviewed studies from India and abroad, and pulled out four data points that frame the problem. I weighed each source by sample size, and because the collar studies were small, I set a design rule early: no diagnostic claims.</p></div>
+</article>
+
+<article class="blk" id="market" data-phase="e" data-title="Market">
+  <div class="bh"><span class="no">1.3</span><span class="lab">The business view</span></div>
+  <h3>A growing market doesn’t mean people will buy a collar</h3>
+  <p class="sub">The market is growing, but industry growth isn’t the same as demand for smart collars.</p>
+  <div class="grid2">
+    <div class="card reveal">
+      <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>India’s pet population, millions</div>
+      <div class="bars" id="petBars" style="margin:30px 0 34px"></div>
+      <small style="color:var(--soft)">Euromonitor / Agriculture Canada, 2026. 2030 is a forecast.</small>
+    </div>
+    <div style="display:grid;gap:12px">
+      <div class="stat reveal"><div class="big">$3.5B → $7–7.5B</div><p>Estimated Indian pet care market, 2024 to FY2028 forecast</p><small>Redseer / RedCore, 2024</small></div>
+      <div class="stat reveal"><div class="big">6–8%</div><p>Share of pet care spending that was online or booked online in FY2024</p><small>Walking and boarding are still largely unorganized.</small></div>
+      <div class="stat reveal"><div class="big">25.5M</div><p>Indian households owned dogs in 2025, up from 20.7M in 2020</p><small>Euromonitor, 2026</small></div>
+    </div>
+  </div>
+  <details class="dig"><summary>Dig deeper: what Indian smart collars cost, and what happened to Wagr</summary><div class="body">
+    <div class="grid2">
+      <div class="card"><b>Indian preorder prices</b><p style="margin-top:6px">MyPerro ₹4,999 · JINO ₹6,999 · JINO+ optional ₹499/month</p><small style="color:var(--soft)">Published estimates and advertised offers, not confirmed smart collar sales.</small></div>
+      <div class="card"><b>Wagr, an Indian pet company</b><p style="margin-top:6px">140K+ registered pet parents, 11K+ vet consults, 20 vet contracts. Its assets were acquired in 2025; the filing says independent scale and resources were limited.</p></div>
+    </div>
+  </div></details>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I triangulated market reports (Euromonitor, Redseer) with company filings and Indian collar preorder prices instead of trusting one headline number. Separating market growth from real demand for collars is what led me to design a mode that works without a collar.</p></div>
+</article>
+
+<article class="blk" id="competitors" data-phase="e" data-title="Competitors">
+  <div class="bh"><span class="no">1.4</span><span class="lab">Competitive analysis · 10 products</span></div>
+  <h3>I expected to compete with an all-in-one app. There wasn’t one.</h3>
+  <p class="sub">Five smart collars and five care apps or tags, checked against eight everyday needs. None was verified to cover all of them with supported service in India.</p>
+  <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Pick a product to see what stands out</div>
+  <div class="prodrow" id="prodRow"></div>
+  <div class="pdet card" id="prodDet"></div>
+  <div class="mx"><table id="needMx"></table></div>
+  <div class="legend"><span><i class="ic y">✓</i> Offered</span><span><i class="ic h">◐</i> Limited</span><span><i class="ic q">?</i> Not verified</span><span><i class="ic n">✕</i> Not in reviewed offer</span><span><i class="ic na">–</i> Not applicable</span></div>
+  <details class="dig"><summary>Dig deeper: why the big collar brands aren’t in India yet</summary><div class="body">
+    <div class="grid3">
+      <div class="card"><b>Tractive</b><p>No official India support. Uses LTE Cat M1 with 2G fallback.</p></div>
+      <div class="card"><b>Invoxia</b><p>Remote GPS not supported; Biotracker Max needs LTE-M. Local Bluetooth sync still works.</p></div>
+      <div class="card"><b>PetPace</b><p>No official India rollout. Subscriptions list the US, Canada and Europe.</p></div>
+    </div>
+    <p class="note">A 2026 India telecom study calls LTE-M early stage, with limited deployments. The brands haven’t said weak demand is the reason.</p>
+  </div></details>
+  <details class="dig"><summary>Dig deeper: does health tracking actually work?</summary><div class="body">
+    <div class="grid3">
+      <div class="stat"><div class="big">43%</div><p>Missing heart rate readings</p><small>Smart collar vs Holter monitor, 12 healthy dogs · J Vet Cardiol, 2025</small></div>
+      <div class="stat"><div class="big">8 of 9</div><p>Health events matched activity changes</p><small>Only one decline appeared before the owner noticed. 5 dogs with arthritis · Animals, 2025</small></div>
+      <div class="stat"><div class="big">593</div><p>Owners surveyed: 319 named cost, 187 privacy, 102 faults</p><small>UK, US, Germany · Frontiers, 2023</small></div>
+    </div>
+    <p class="note">No study here proves that a collar prevents a known percentage of pet illnesses. A tick in the matrix shows an offered feature, not tested accuracy. Prices and features may change.</p>
+  </div></details>
+  <div class="concl reveal">
+    <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>What I concluded from the analysis</div>
+    <div class="grid2">
+      <div class="card"><b>1 · The pieces exist, but apart</b><p>Collars cover health and GPS. Care apps cover vets and records. Walker apps cover walks. No single product joins them, so owners still switch between tools.</p></div>
+      <div class="card"><b>2 · India is an open gap</b><p>The strongest collars don’t officially support India, and the Indian collars are on preorder or paused. The care apps that work in India have no wearable.</p></div>
+      <div class="card"><b>3 · Trust matters more than features</b><p>Health readings are still unproven, and owners worry about cost, privacy and faults. Ticks on a feature list don’t earn trust; clear, honest signals do.</p></div>
+      <div class="card"><b>4 · GPS shouldn’t be a paywall</b><p>Most collars need a plan before they’re useful. Invoxia’s free health tier shows another way: health first, location as an option.</p></div>
+    </div>
+    <div class="big-q" style="margin-bottom:0">So PetSync should connect health awareness, records and local care in one simple app, with GPS as a choice, India-first, and honest about what a collar can and can’t tell you.<small>This became the starting point for the interviews: do owners actually want this, and what would make them trust it?</small></div>
+  </div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I ran a competitive audit of 10 products, 5 smart collars and 5 care apps or tags, scored against 8 everyday needs, and checked whether each one works in India. Putting them on one matrix exposed the gap PetSync fills and shaped its model: health included, GPS optional.</p></div>
+</article>
+
+<article class="blk" id="interviews" data-phase="e" data-title="Interviews">
+  <div class="bh"><span class="no">1.5</span><span class="lab">User recruitment and interviews</span></div>
+  <h3>I went in thinking GPS was the headline. Owners told me it wasn’t.</h3>
+  <p class="sub">A Google Form went out through public channels and pet communities. I looked for working adults with daily care routines, in towns and cities, with indoor, outdoor and mixed pet lifestyles.</p>
+  <div class="funnel reveal">
+    <div><b>01</b>Google Form shared, collecting basic pet and owner details</div>
+    <div><b>12</b>Responses received</div>
+    <div><b>05</b>Owners selected for one-on-one interviews</div>
+    <div><b>3 + 2</b>Dog owners and cat owners, across 5 Indian cities</div>
+  </div>
+  <div class="people people-pop" id="people"></div>
+  <details class="dig"><summary>Dig deeper: interview goals and a few questions I asked</summary><div class="body">
+    <div class="grid3" style="margin-bottom:14px">
+      <div class="card"><b>Understand the signals</b><p>How owners notice changes in health and activity</p></div>
+      <div class="card"><b>Understand care routines</b><p>How they handle vaccines, records and urgent care</p></div>
+      <div class="card"><b>Understand trust</b><p>What they expect from GPS, alerts and a smart collar</p></div>
+    </div>
+    <table class="tbl"><tbody>
+      <tr><td>Q02</td><td>Tell me about a recent pet care worry.</td></tr>
+      <tr><td>Q04</td><td>When did your pet last behave differently?</td></tr>
+      <tr><td>Q07</td><td>How do you remember vaccines and checkups?</td></tr>
+      <tr><td>Q08</td><td>Have you worried about not knowing where your pet is?</td></tr>
+      <tr><td>Q11</td><td>What would you do if activity dropped for three days?</td></tr>
+      <tr><td>Q12</td><td>What would worry you about a connected collar?</td></tr>
+    </tbody></table>
+    <p class="note">19-question semi-structured guide. P01 and P02 were in person, about 40 minutes each. Quotes are from interview notes, not recordings.</p>
+  </div></details>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I screened 12 Google Form responses to recruit 5 owners across 5 cities, a mix of dog and cat owners, and ran one-on-one semi-structured interviews with a 19-question guide. Asking about real recent events, not opinions, disproved my own assumption that GPS was the headline.</p></div>
+</article>
+</div></div>
+
+<!-- ================= DEFINE ================= -->
+<section class="band ph-d" id="define" data-phase="d"><div class="paws"></div><div class="wrap"><h2>02 · Define</h2><p class="q">Turn five conversations into patterns, people and one clear problem.</p><div class="chips"></div></div><div class="num">02</div></section>
+<div class="inner ph-d" data-phase="d"><div class="wrap">
+
+<article class="blk" id="affinity" data-phase="d" data-title="Affinity map">
+  <div class="bh"><span class="no">2.1</span><span class="lab">Affinity mapping</span></div>
+  <h3>Owners don’t want numbers. They want to know if they should worry.</h3>
+  <p class="sub">Notes were grouped by need. The dots on each note show how many of the five owners raised it, and that decided what PetSync should solve first.</p>
+  <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>Filter by how many owners raised it</div>
+  <div class="seg" id="affSeg"><button aria-pressed="true" data-min="0">All 13</button><button aria-pressed="false" data-min="5">Raised by all 5</button><button aria-pressed="false" data-min="3">3 or more</button></div>
+  <div class="wall" id="wall"></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I turned every interview note into a sticky note, clustered them into 13 themes by need, and marked each theme with how many of the 5 owners raised it. Letting frequency, not my opinion, set the priority surfaced trust as the strongest theme, and it became a design principle.</p></div>
+</article>
+
+<article class="blk" id="synthesis" data-phase="d" data-title="Synthesis">
+  <div class="bh"><span class="no">2.2</span><span class="lab">Pain points into design</span></div>
+  <h3>Counting who raised it decided the order, not my gut</h3>
+  <p class="sub">The patterns decided what matters first, and where each need lives in the app.</p>
+  <div style="overflow-x:auto"><table class="tbl" id="synTbl"></table></div>
+  <div class="needs4" id="needs4"></div>
+  <p class="note">Interviews and competitor research point to one line: pet owners need clear signals and easier ways to act.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I mapped each pain point to a user need, a design response and a place in the app, keeping the evidence count beside it. This traceability means every feature points back to research, and it moved walker booking, raised by only 2 of 5 owners, to a later release.</p></div>
+</article>
+
+<article class="blk" id="personas" data-phase="d" data-title="Personas">
+  <div class="bh"><span class="no">2.3</span><span class="lab">Personas and empathy maps</span></div>
+  <h3>One composite persona hid the most important difference</h3>
+  <p class="sub">Kiran and Arjun are built from the interviews. Dr. Senthil is a supporting persona, drawn from what owners said about finding care and from my clinic visits.</p>
+  <div class="car" id="pcar"></div>
+  <div class="cnav"><button class="chev" data-d="-1" aria-label="Previous persona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dots" id="pdots"></div><button class="chev" data-d="1" aria-label="Next persona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <p class="note">Full personas and empathy maps live in the PetSync persona and empathy map file in Figma.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I built personas and empathy maps from the interview data, plus a supporting vet persona from my clinic visits. When a single composite persona hid opposite needs, I split it into two, so decisions like optional GPS trace back to a specific user.</p></div>
+</article>
+
+<article class="blk" id="problem" data-phase="d" data-title="Problem and HMW">
+  <div class="bh"><span class="no">2.4</span><span class="lab">Problem statement</span></div>
+  <h3>Three moments, not twenty features</h3>
+  <p class="sub">The interviews showed three moments when owners needed more clarity.</p>
+  <div class="moments reveal">
+    <div><small>01 · NOTICE</small><b>Something feels off.</b>Small health changes are easy to read as normal behavior.</div>
+    <div><small>02 · KEEP</small><b>Important details get lost.</b>Vaccine dates and medical notes live in different places.</div>
+    <div><small>03 · ACT</small><b>Help takes time to find.</b>Owners search, call and compare when they need care.</div>
+  </div>
+  <div class="big-q reveal">Pet owners need a clearer way to understand changes, stay on top of care and reach trusted help, without juggling different tools or guessing what matters.<small>For pets that roam, reliable location is another important need, not a requirement for everyone.</small></div>
+  <div class="hint"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>How might we… tap one to see where it lives in the app</div>
+  <div class="hmw" id="hmw"></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I synthesized the findings into one problem statement, then reframed it as six How Might We questions. Mapping where owners struggle gave me three journey moments, Notice, Keep and Act, which became the framework every screen has to serve.</p></div>
+</article>
+
+<article class="blk" id="goals" data-phase="d" data-title="Design goals">
+  <div class="bh"><span class="no">2.5</span><span class="lab">Design goals</span></div>
+  <h3>A goal is only useful if I can test it</h3>
+  <p class="sub">These goals guide the IA, the screens and the usability tests to come.</p>
+  <div style="overflow-x:auto"><table class="tbl" id="goalTbl"></table></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I wrote five design goals and made each testable by linking it to an area of the app and a usability task. That turned the goals into the test plan, so the design is judged by evidence rather than taste.</p></div>
+</article>
+
+<article class="blk" id="swot" data-phase="d" data-title="SWOT">
+  <div class="bh"><span class="no">2.6</span><span class="lab">SWOT analysis</span></div>
+  <h3>Being honest about my own concept’s weak spots</h3>
+  <p class="sub">A research-led SWOT of the proposed concept, not proof of product or business performance. Each point links to an interview theme (T1 to T13).</p>
+  <div class="swot" id="swotG"></div>
+  <p class="note">Focus: meaningful changes, organized records, optional GPS and timely care access. (H) marks a hypothesis that needs external or legal review. No veterinarian was interviewed.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I ran a SWOT on my own concept, linked each point to an interview theme, and tagged unverified claims as hypotheses. Critiquing my own idea surfaced the risks I own, such as alert accuracy and collar fit, and kept the design to what the hardware can deliver.</p></div>
+</article>
+</div></div>
+
+<!-- ================= IDEATE ================= -->
+<section class="band ph-i" id="ideate" data-phase="i"><div class="paws"></div><div class="wrap"><h2>03 · Ideate</h2><p class="q">Explore widely, decide what belongs, then give it a structure and flows.</p><div class="chips"></div></div><div class="num">03</div></section>
+<div class="inner ph-i" data-phase="i"><div class="wrap">
+
+<article class="blk" id="ideas" data-phase="i" data-title="Idea pool">
+  <div class="bh"><span class="no">3.1</span><span class="lab">Rapid ideation</span></div>
+  <h3>How Might We gave me 36 ideas. Most of them didn’t survive.</h3>
+  <p class="sub">From core care to speculative markets. An idea pool, not a roadmap.</p>
+  <div class="pool" id="pool"></div>
+  <p class="note">* Implanted RFID identifies a pet; it doesn’t give live GPS location.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I used the How Might We questions as ideation prompts and diverged on purpose, generating 36 ideas across six themes before judging any of them. Keeping idea generation separate from evaluation stopped good ideas from being cut too early.</p></div>
+</article>
+
+<article class="blk" id="priorities" data-phase="i" data-title="Prioritization">
+  <div class="bh"><span class="no">3.2</span><span class="lab">Prioritization matrix</span></div>
+  <h3>Legal and practical limits cut ideas the value matrix liked</h3>
+  <p class="sub">Value for first-release pet parents against delivery effort and uncertainty. Qualitative, not measured scores.</p>
+  <div class="quad" id="quad"></div>
+  <div class="axis"><span>← Lower delivery effort</span><span>Higher effort and uncertainty →</span></div>
+  <details class="dig"><summary>Dig deeper: the risk and legal filter every idea passed through</summary><div class="body"><div class="filter" id="filter"></div></div></details>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I converged with a value-versus-effort matrix, then added a risk and legal filter that a standard matrix misses. That second lens removed ideas that scored well but were unsafe in India, such as adoption listings.</p></div>
+</article>
+
+<article class="blk" id="mvp" data-phase="i" data-title="MVP scope">
+  <div class="bh"><span class="no">3.3</span><span class="lab">MVP scope</span></div>
+  <h3>The riskiest part of PetSync is the part I can’t prototype</h3>
+  <p class="sub">A proposed release sequence based on interview themes, feature value, effort and risk. P0 is what the UX prototype designs end to end.</p>
+  <div class="lanes" id="lanes"></div>
+  <p class="note">* Collar features rely on the assumed hardware specs (see Scope at the top); hardware is outside this UX case study. No diagnostic claims. Without a collar, records and vet access still work.</p>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I sorted the surviving ideas into four releases, P0 to P3, weighing interview frequency, value, effort and risk. Mapping dependencies showed every collar feature rests on assumed hardware, so I scoped P0 to work without a collar.</p></div>
+</article>
+
+<article class="blk" id="ia" data-phase="i" data-title="Card sort and IA">
+  <div class="bh"><span class="no">3.4</span><span class="lab">Card sorting and information architecture</span></div>
+  <h3>Nobody wanted the community on the home screen</h3>
+  <p class="sub">Three people sorted feature cards on sticky notes, in person, each on their own. Their actions and final groups were recorded, and the IA was fixed from where groups agreed. The IA went through six versions.</p>
+  <div class="ia">
+    <div class="phone"><div class="scr"><div class="top"><span>PetSync</span><span id="iaTitle">Home</span></div><div class="body" id="iaBody"></div><div class="nav" id="iaNav"></div></div></div>
+    <div class="iainfo" id="iaInfo"></div>
+  </div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I ran an in-person card sort with 3 participants, recorded how each grouped the cards, built the IA from where they agreed, and iterated it through six versions. The results contradicted my plan to put the community on Home, so I followed the users and moved it to a later stage.</p></div>
+</article>
+
+<article class="blk" id="flows" data-phase="i" data-title="User flows">
+  <div class="bh"><span class="no">3.5</span><span class="lab">User flows</span></div>
+  <h3>Four tasks an owner must finish, all starting from Home</h3>
+  <p class="sub">A user flow is a task finished end to end, so I mapped only the four that matter: check health, find the pet, get a vet in an emergency, and book everyday care. Login and setup are the same in every app, so they are left out here. The screens are in the lo-fi section and the Figma prototype.</p>
+  <div class="fchart" id="fchart"></div>
+  <div class="flegend"><span><i class="lg-s"></i>Step</span><span><i class="lg-d"></i>Decision</span><span><i class="lg-e"></i>Task done</span></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I mapped the four end-to-end tasks as flows with decision points, and left out generic steps like login. Walking through each flow surfaced the emergency case and led to two vet paths: live booking at partner hospitals and a Call button at every clinic.</p></div>
+</article>
+
+</div></div>
+
+<!-- ================= PROTOTYPE ================= -->
+<section class="band ph-p" id="prototype" data-phase="p"><div class="paws"></div><div class="wrap"><h2>04 · Prototype</h2><p class="q">Lo-fi wireframes, then a lo-fi prototype, then hi-fi screens, then a hi-fi prototype.</p><div class="chips"></div></div><div class="num">04</div></section>
+<div class="inner ph-p" data-phase="p"><div class="wrap">
+
+<article class="blk" id="lofi" data-phase="p" data-title="Lo-fi wireframes">
+  <div class="bh"><span class="no">4.1</span><span class="lab">Lo-fi wireframes in Figma</span></div>
+  <h3>Home borrowed from fitness apps, not pet apps</h3>
+  <p class="sub">Four main screens carry the core tasks. Pick one to see what it does.</p>
+  <div class="seg" id="scrSeg"></div>
+  <div class="states">
+    <div class="phone"><div class="scr soon"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg><b>Coming soon</b><span>Wireframe</span></div></div>
+    <div id="scrInfo"></div>
+  </div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I gathered Home references on Mobbin from pet apps and fitness trackers and compared their patterns before wireframing in Figma. Borrowing a proven pattern from another domain gave Home a clear 7-day pattern and today’s care, with states for the owner’s plan and number of pets.</p></div>
+</article>
+
+<article class="blk" id="lofi-proto" data-phase="p" data-title="Lo-fi prototype">
+  <div class="bh"><span class="no">4.2</span><span class="lab">Lo-fi prototype</span></div>
+  <h3>Crazy 8s first, then a paper prototype</h3>
+  <p class="sub">I sketched each key screen with Crazy 8s, combined the strongest ideas into a paper prototype, and then linked the lo-fi screens into an interactive Figma prototype.</p>
+  <div class="pending"><span class="soonpill">Coming soon</span><h4>Lo-fi prototype</h4><p>The paper and interactive lo-fi prototypes will be shared here.</p></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I used Crazy 8s to sketch 8 versions of each key screen in 8 minutes, critiqued them, and combined the strongest parts into a paper prototype, then an interactive Figma prototype. Fast, cheap iterations let me test layouts before investing in detail.</p></div>
+</article>
+
+<article class="blk" id="hifi" data-phase="p" data-title="Hi-fi screens">
+  <div class="bh"><span class="no">4.3</span><span class="lab">Hi-fi screens</span></div>
+  <div class="pending"><span class="soonpill">Coming soon</span><h4>Visual UI, colour and branding</h4><p>The lo-fi screens get the PetSync look: colour, type, icons and the brand.</p></div>
+</article>
+
+<article class="blk" id="hifi-proto" data-phase="p" data-title="Hi-fi prototype">
+  <div class="bh"><span class="no">4.4</span><span class="lab">Hi-fi prototype</span></div>
+  <div class="pending"><span class="soonpill">Coming soon</span><h4>The clickable hi-fi prototype</h4><p>The hi-fi screens linked into the four happy paths, ready for usability testing.</p></div>
+</article>
+</div></div>
+
+<!-- ================= TEST ================= -->
+<section class="band ph-t" id="test" data-phase="t"><div class="paws"></div><div class="wrap"><h2>05 · Test</h2><p class="q">Check that owners understand their pet and know what to do next.</p><div class="chips"></div></div><div class="num">05</div></section>
+<div class="inner ph-t" data-phase="t"><div class="wrap">
+<article class="blk" id="test-plan" data-phase="t" data-title="Test plan">
+  <div class="bh"><span class="no">5.1</span><span class="lab">Usability test plan</span></div>
+  <h3>Test whether owners understand, not whether they click</h3>
+  <div class="grid3">
+    <div class="card"><b>Read Home without help</b><p>Can an owner say how their pet is doing at first glance?</p></div>
+    <div class="card"><b>Find a vet quickly</b><p>Can they book a partner hospital, or find and call the nearest clinic in an emergency?</p></div>
+    <div class="card"><b>Set up without a collar</b><p>Can they add a pet and records with no device paired?</p></div>
+  </div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I derived the usability tasks directly from the design goals and designed them to check comprehension, not just task completion: reading Home unaided, finding a vet fast, and setting up without a collar.</p></div>
+</article>
+<article class="blk" id="kpis" data-phase="t" data-title="KPIs">
+  <div class="bh"><span class="no">5.2</span><span class="lab">Measuring success</span></div>
+  <h3>Measure understanding before growth</h3>
+  <p class="sub">First validate the owner experience, then adoption and partners. These are proposed targets for usability tests and a first pilot, not results. PetSync is a concept.</p>
+  <div class="seg" id="kpiSeg"><button aria-pressed="true" data-k="p">Product and user</button><button aria-pressed="false" data-k="g">Growth and partners</button></div>
+  <div class="kpis" id="kpiG"></div>
+  <div class="north" id="north"></div>
+  <div class="takeaway reveal"><small>How I worked it out</small><p>I defined a north-star metric and split the KPIs into product and growth, each with a proposed target and a measurement method. Putting comprehension before growth keeps the first pilot focused on whether owners truly understand their pet’s status.</p></div>
+</article>
+<article class="blk" id="findings" data-phase="t" data-title="Findings">
+  <div class="bh"><span class="no">5.3</span><span class="lab">Findings and iterations</span></div>
+  <div class="pending"><svg viewBox="0 0 120 120"><use href="#dog"/></svg><h4>Findings and iterations</h4><p>What testers did, where they got stuck, and what changed in the design as a result.</p></div>
+</article>
+</div></div>
+
+<section id="closing"><div class="wrap">
+  <h2>Looking back</h2>
+  <h3 style="font-size:26px;margin:0 0 14px">Five things this project taught me</h3>
+  <ol class="learn">
+    <li><b>My biggest assumption was wrong.</b> I thought GPS would be the feature owners valued most. Research turned it into an option.</li>
+    <li><b>Owners want meaning, not metrics.</b> Good, okay or needs attention beats a percentage.</li>
+    <li><b>Trust is something you design.</b> Battery, last sync, alert reasons and clear prices matter as much as features.</li>
+    <li><b>Be honest about what you can’t control.</b> No diagnosis from a collar, and booking only where a hospital can confirm it.</li>
+    <li><b>Cutting is a skill.</b> How Might We gave me 36 ideas. Evidence, legal limits and card sorting decided which ones stayed.</li>
+  </ol>
+  <div class="grid3" style="margin-top:26px">
+    <div><b>What I’d keep doing</b>Counting how many owners raised each need before deciding what to build.</div>
+    <div><b>What I’d do differently</b>Talk to a vet early. The vet persona rests on owners’ stories and my clinic visits, not a vet interview.</div>
+    <div><b>Next steps</b>Visual UI and branding, then usability tests on the three tasks, then a P0 pilot.</div>
+  </div>
+</div></section>
+<footer>PetSync · a self-initiated UX case study by Manish · 2026</footer>
+</main>
+<script>
+/* ===== Screens: map a screen id to an exported image path, and its slot fills in ===== */
+window.IMG = Object.assign({
+ "PERSONA-KIRAN":"assets/img/persona-kiran.webp","PERSONA-ARJUN":"assets/img/persona-arjun.webp","PERSONA-SENTHIL":"assets/img/persona-senthil.webp",
+ "P01":"assets/img/p01.webp","P02":"assets/img/p02.webp","P03":"assets/img/p03.webp","P04":"assets/img/p04.webp","P05":"assets/img/p05.webp"
+}, window.IMG || {});
+
+/* ===== CONTENT ===== */
+const PHASES=[{k:"e",id:"empathize",t:"Empathize",s:"Done"},{k:"d",id:"define",t:"Define",s:"Done"},{k:"i",id:"ideate",t:"Ideate",s:"Done"},{k:"p",id:"prototype",t:"Prototype",s:"Now"},{k:"t",id:"test",t:"Test",s:"Next"}];
+
+const STATS=[
+ {v:"34%",t:"Waited for clear signs of pain before acting",s:"YouGov survey of 1,011 Australian dog owners, 2025"},
+ {v:"8 of 9",t:"Health events showed changes in collar activity data",s:"Animals journal, study of 5 dogs, 2025"},
+ {v:"41%",t:"Sometimes missed timely vaccinations",s:"Supertails survey of 400 Indian pet parents, 2023"},
+ {v:"30%",t:"Faced problems accessing veterinary care",s:"Supertails survey of 400 Indian pet parents, 2023"}];
+
+const PETS=[{y:"2020",v:28.4},{y:"2025",v:39.2},{y:"2030",v:51.8,f:1}];
+
+const PRODUCTS=[
+ {n:"Tractive",g:"Smart collar",kv:[["India","No official support"],["Pets","Dogs and cats"],["Health","Resting heart rate, breathing; activity and sleep alerts"],["Cost","US $79 + plan"],["Battery","Up to 14 days, IP68"]],o:"Health and GPS already exist. The open questions are accuracy, fair plans and India support."},
+ {n:"Invoxia",g:"Smart collar",kv:[["India","Remote GPS not supported"],["Pets","Dogs only"],["Health","Heart and breathing; paid AI features"],["Cost","€119, GPS extra"],["Battery","Up to 15 days, IP67"]],o:"A free basic tier gives health without GPS, close to how PetSync treats GPS as optional."},
+ {n:"PetPace",g:"Smart collar",kv:[["India","Not sold"],["Pets","Dogs and cats"],["Health","Pulse, temperature, breathing; health alerts"],["Cost","US $299 + plan"],["Extras","Vet video care"]],o:"The most medical of the five, but it needs a plan and isn’t sold in India."},
+ {n:"MyPerro",g:"Smart collar",kv:[["India","Preorder"],["Pets","Dogs only"],["Health","Activity claims"],["Cost","₹4,999 founder price"],["Battery","3 to 7 day claim"]],o:"An Indian option at an Indian price, but its claims have no public test yet."},
+ {n:"Wagr",g:"Smart collar",kv:[["India","Sales paused"],["Pets","Dogs only"],["Health","Activity"],["Cost","Not for sale"],["Proof","Old model only"]],o:"Built a large Indian community, then its assets were acquired in 2025. Scale was hard."},
+ {n:"Zigly",g:"Care app",kv:[["Purpose","Vets and grooming"],["India","Local services"],["Vets","Own network"],["Trust","Verified staff"],["GPS","Transit only"]],o:"Strong on services in its own network. No collar and no health tracking."},
+ {n:"Supertails",g:"Care app",kv:[["Purpose","Vet care and shop"],["India","Clinics in India"],["Records","Records and reminders"],["Vets","Own network"],["GPS","No collar GPS"]],o:"The closest on records and vets, but nothing tells owners how the pet is doing day to day."},
+ {n:"PetBacker",g:"Care app",kv:[["Purpose","Walkers and sitters"],["India","Book in India"],["Walks","Walk route in app"],["Trust","Ratings, escrow"],["Cost","From ₹199 a walk"]],o:"Solves walker trust with ratings and escrow. Health and vets are not its job."},
+ {n:"AirTag",g:"Location tag",kv:[["Purpose","Find objects"],["India","Sold in India"],["Location","Find My network updates"],["Cost","₹3,790 a tag"],["Health","None"]],o:"Owners already hang these on collars. Cheap location, but no health and not built for pets."},
+ {n:"SmartTag2",g:"Location tag",kv:[["Purpose","Find objects"],["India","Sold in India"],["Location","Galaxy network"],["Cost","Varies by store"],["Limit","Galaxy phones only"]],o:"Same as AirTag on the Samsung side: location only, tied to one phone brand."}];
+
+const NEEDS=[
+ ["Health and activity","y y y h h n n n n n"],
+ ["GPS and pet safety","y y y h h n n n n n"],
+ ["Walk tracking","h h q h q n n y n n"],
+ ["Vaccines and records","n n n q q q y h n n"],
+ ["Vet appointments","n n n q q y y n n n"],
+ ["Walker booking","n n n q q q q y n n"],
+ ["India availability","n n n h h y y y y y"],
+ ["Wearable testing proof","h q h q q na na na na na"]];
+const SYM={y:"✓",h:"◐",q:"?",n:"✕",na:"–"};
+
+const PEOPLE=[
+ {id:"P01",alt:"P01’s pet: an Indian Indie dog",c:"Trichy",p:"Outdoor dog",a:"dog",q:"I assumed he was just tired. If I had known it was his stomach, I would not have waited a whole night."},
+ {id:"P02",alt:"P02’s pet: a grey tabby cat",c:"Chennai",p:"Indoor cat",a:"cat",q:"I want a proper health status, not exact figures."},
+ {id:"P03",alt:"P03’s pet: a Labrador puppy",c:"Bengaluru",p:"Puppy",a:"dog",q:"I am not sure how long the walker actually walks him."},
+ {id:"P04",alt:"P04’s pets: a Beagle and an Indie dog",c:"Pune",p:"Two dogs",a:"dog",q:"Every vet and every boarding place asks me for the same papers."},
+ {id:"P05",alt:"P05’s pets: an orange tabby and a tuxedo cat",c:"Kochi",p:"Two cats",a:"cat",q:"Tell me if I should worry, not how many steps."}];
+
+const THEMES=[
+ {g:"Health signals",i:[["Late signs of illness",5],["Alerts need to earn trust",5],["Small doubts, no clear answer",5]]},
+ {g:"Vaccines and records",i:[["Missed vaccine dates",5],["No shared vet history",3],["Mixing up pet records",2]]},
+ {g:"Safety and device",i:[["Not knowing pet location",2],["Collar fit and reliability",5],["Cost and GPS subscriptions",5]]},
+ {g:"Care and services",i:[["Urgent vet access",3],["Trusting service providers",2],["Booking still needs calls",3],["Walker activity unclear",2]]}];
+
+const SYN=[
+ ["Notice health changes","5 of 5","Readable status, trends and alerts with a reason","Home · Health"],
+ ["Keep vaccines on track","5 of 5","Per-pet records, upcoming dates and reminders","Health · Pet switcher"],
+ ["Reach a vet when needed","3 of 5","Book partner hospitals; call the nearest clinic in an emergency","Services · Bookings"],
+ ["Find a pet that roams","2 of 5","Optional GPS, safe zones and last known location","Track · GPS plan"],
+ ["Trust the collar and alerts","5 of 5","Battery, sync, offline states and clear alert levels","Home · Device"],
+ ["Trust people caring for pets","2 of 5","Provider details and booking; walk tracking later","Services · Walkers"]];
+const NEEDS4=[["01 · HEALTH","Health changes can be missed","Activity trends may help owners notice changes, but a collar can’t diagnose illness."],["02 · SAFETY","Tracking must be dependable","Location updates need to be timely, clear and honest when a device loses connection."],["03 · CARE","Getting help still takes effort","Vaccines, vet visits and walkers are managed through different services."],["04 · TRUST","Trust goes beyond features","Accuracy, price, India coverage and support decide whether owners rely on a collar."]];
+
+const PERSONAS=[
+ {n:"Kiran",a:"dog",img:"PERSONA-KIRAN",tag:"Persona A · the outdoor dog parent",meta:"29 · Trichy · IT professional · Adopted Indie dog, age 2",bio:"First-time dog owner. The dog spends much of the day outdoors, and work travel makes shared care important.",q:"“I assumed he was just tired.”",src:"P01, supported by P03 and P04",m:["Spot health changes before they become obvious","Know where the dog is when out late","Keep vaccines on time and find a vet quickly"],b:["A tired day and a warning sign can look alike","No easy way to check a roaming dog","Late-night vet searches and scattered records"],d:["Clear health status","Useful alerts","Vaccine reminders","Optional GPS","Nearby vets"]},
+ {n:"Arjun",a:"cat",img:"PERSONA-ARJUN",tag:"Persona B · the indoor cat parent",meta:"27 · Chennai · Hybrid worker · Two indoor cats",bio:"Handles the cats’ medical care at home. Uses two vaccine cards and phone reminders.",q:"“If the data is generic or baseless, there is no point.”",src:"P02, supported by P05",m:["Understand when a quiet cat needs attention","Keep both cats’ histories and dates separate","Get useful health tracking without paying for GPS"],b:["Cat behavior is hard to read","Raw numbers don’t explain what matters","Collar comfort and subscriptions raise doubts"],d:["Health status first","Last sync visible","Pet switcher","Per-pet records","Optional GPS"]},
+ {n:"Dr. Senthil",a:"S",img:"PERSONA-SENTHIL",tag:"Supporting persona · the neighbourhood vet",meta:"41 · Vet and pet shop owner · Chennai suburb",bio:"Runs a small clinic with a supplies counter. Most appointments and questions arrive by phone.",q:"“A vet needs to be easy to find.”",src:"Owners’ stories and my clinic visits",m:["Make clinic hours, location and contact clear","Help new pet owners discover local care","Get useful pet history before a visit"],b:["Owners search and call several places","Phone requests interrupt consultations","Pets often arrive without clear records"],d:["Partner booking with live slots","Call button for emergencies","Owner-held records"]}];
+
+const HMW=[
+ ["Health","How might we show changes in plain words instead of raw figures?","Home · Health"],
+ ["Alerts","How might we make important alerts easy to trust and act on?","Home · Notifications"],
+ ["Vaccines","How might we keep each pet’s vaccines and records easy to find?","Health · Pet switcher"],
+ ["Location","How might we help owners find a roaming pet without making GPS compulsory?","Track · GPS plan"],
+ ["Vet care","How might we help owners find a nearby vet and share visit details in advance?","Services · Bookings"],
+ ["Services","How might we help owners choose care services they can trust?","Services · Later features"]];
+
+const GOALS=[
+ ["Understand pet health at a glance","Plain status, trend context and alert seriousness","Home · Health"],
+ ["Keep care dates organized","Per-pet vaccine records, reminders and pet switcher","Health · Pets"],
+ ["Make GPS a choice","Optional plan, safe zones and honest connection status","Track · Device"],
+ ["Connect owners with local care","Real-time booking at partner hospitals, a Call button for any nearby clinic in emergencies","Services · Bookings"],
+ ["Build confidence in every action","Battery, last sync, alert reasons and clear plan costs","Home · Profile"]];
+
+const SWOT=[
+ {k:"s",L:"S",t:"Strengths",s:"Internal · proposed advantages",i:[["Explain changes against each pet’s usual pattern","T1, T5"],["Unify vaccine dates, records and multi-pet care","T2, T13"],["Keep location tracking optional, not mandatory","T4, T7"]]},
+ {k:"w",L:"W",t:"Weaknesses",s:"Internal · dependencies to validate",i:[["Collar fit, battery and network could undermine use","T6"],["Alert accuracy and trust are not yet shown","T5"],["Manual records; no clinic-system integration","T2, T8"]]},
+ {k:"o",L:"O",t:"Opportunities",s:"External · unmet owner needs",i:[["Owners still judge health mostly by watching","T1"],["Vet discovery, booking and history need linking","T3, T8, T10"],["Clear guidance and flexible GPS plans fill gaps","T7, T12"]]},
+ {k:"th",L:"T",t:"Threats",s:"External · adoption and safety risks",i:[["Upfront price and yearly fees may put owners off","T7"],["Cards, reminders and familiar vets compete","T2, T9"],["Privacy, collar safety and health claims need review","H"]]}];
+
+const IDEAS=[
+ {t:"Health and daily care",i:["Pet profiles + multi-pet","Activity / rest trends","Health status + alerts","Vaccine reminders","Owner-entered records","Care history reports"]},
+ {t:"Location and safety",i:["Optional cellular GPS","Safe zones + lost mode","Walk tracking","Battery + last sync","Bluetooth tag option","Implanted RFID chip*"]},
+ {t:"Local vets and services",i:["Nearby clinic discovery","Appointment request","Callback from clinic","Grooming + boarding","Walker pickup checks","Pet shops + offers"]},
+ {t:"Community and guidance",i:["Community chats","Pet-parent Q&A","Care articles + tips","AI guidance idea","Breed-specific guides","Emergency care info"]},
+ {t:"Marketplace and adoption",i:["Adoption listings","Pet product commerce","Service ratings","Provider dashboards","Partner subscriptions","Walker verification"],sp:1},
+ {t:"Other animals and B2B",i:["Bird-care support","Cow-farm herd wellness","Livestock health trends","Farm vet coordination","Animal records at scale","Farm sensor concept"],sp:1}];
+
+const QUAD=[
+ {c:"a",t:"Build first",s:"HIGH VALUE · MANAGEABLE EFFORT",i:["Pet profiles + multi-pet","Vaccine records","Reminder notifications","Owner-entered care notes","Nearby vet directory","Partner hospital booking"]},
+ {c:"b",t:"Core bets to validate",s:"HIGH VALUE · HIGHER EFFORT",i:["Collar activity / rest","Wellness trends + alerts","Optional live GPS","Safe zones + lost mode","Battery + sync status","Hardware partner tests"]},
+ {c:"c",t:"Nice to have",s:"LOWER MVP VALUE · LOWER EFFORT",i:["Care tips / articles","Breed care guides","Profile personalization","Pet photo gallery","Display preferences","Extra help content"]},
+ {c:"d",t:"Not in this MVP",s:"UNPROVEN FIT · HIGH COMPLEXITY",i:["Moderated community","Adoption marketplace","Implanted chip as tracker*","Cow-farm health system","Full service marketplace","Provider dashboards"]}];
+const FILTERS=[["Lower risk","Records and discovery: owner-entered data, no clinic-system sync."],["Technical","Collar and GPS: battery, accuracy, network and hardware proof."],["Safety","Community and adoption: moderation, privacy, fraud and verification."],["Vet and legal","Implanted chip: RFID is ID, not GPS. Assess welfare and rules."],["New market","Livestock: farm workflows, sensors and B2B research differ."]];
+
+const MVP=[
+ {p:"P0",t:"MVP · build first",s:"Designed in the UX prototype",i:["Pet profiles + multi-pet","Pair + connect smart collar*","Plain health status + activity*","Meaningful change alerts*","Battery + last-sync status*","Vaccines, records + reminders","Nearby vet discovery + call"]},
+ {p:"P1",t:"Validate next",s:"Optional tracking + clinic workflow",i:["Optional live GPS*","Safe zones + lost pet mode*","Location history + walk routes*","GPS plan + clear pricing","Partner hospital booking (live slots)","Booking confirmation status"]},
+ {p:"P2",t:"Later features",s:"Service ecosystem",i:["Grooming + boarding discovery","Walking + home services","Service trust and reviews","Local pet shop listings","Care articles + breed guides","Provider tools"]},
+ {p:"P3",t:"Parked / explore",s:"Needs new research or review",i:["Community chats + Q&A","Adoption marketplace","Full pet e-commerce","Implanted RFID ≠ GPS","Bird-care expansion","Livestock health"]}];
+
+const IA=[
+ {k:"Home",d:"The daily check-in for the selected pet: is my pet okay?",c:["7-day pattern","Today’s care: food, water, calories","Next vaccine","Explore services","Pet selector","Notifications"],w:["Milo is doing well","7-day pattern","Food · Water · Kcal","Rabies booster in 5 days"]},
+ {k:"Health",d:"Collar trends and records for each pet, in one place.",c:["Vitals and activity","7 and 30-day range","Vaccination records","Record detail","AI scan of a vaccine card"],w:["Vitals","Activity this week","Vaccinations","DHPPiL · done"]},
+ {k:"+",plus:1,d:"One button to add anything: a pet, a record, a reminder or a scanned certificate.",c:["Add a pet","Add a record","Scan a certificate","Set a reminder"],w:["Add a pet","Add a record","Scan certificate","Set reminder"]},
+ {k:"Track",d:"Location for pets on the GPS plan. Without it, the tab explains the plan.",c:["Live map","Safe zone and exit alert","History by day","Walk detail","No-plan state"],w:["Live map","Inside safe zone","Today’s walks","Walk · 32 min"]},
+ {k:"Services",d:"Book a partner hospital, or find and call the nearest clinic in an emergency.",c:["Vets and clinics","Clinic detail and call","Book a slot (partner hospitals)","Grooming, walkers, shops (later)"],w:["Vets open now","Clinic detail","Request a visit","Grooming · later"]}];
+const MENU=[["Profile and pets","Owner profile, my pets, reminder settings"],["Device and GPS","Collar battery and sync, GPS plan, safe zones"],["Bookings and support","My bookings, request status, help"],["Settings and partners","Privacy, saved places, partner sign-up"]];
+
+const FLOWS=[
+ {k:"Check pet health",c:"var(--pe)",g:"Is my pet okay today?",r:["Status card on Home","Health tab: vitals shown as good, okay or needs attention"],d:"Anything off?",b:[["Yes","See what it may mean and what to do","Find a vet"],["No","Check the next vaccine","Reminder set"]]},
+ {k:"Track pet location",c:"var(--pd)",g:"Where is my pet right now?",r:["GPS badge or Track tab","Live map with the safe zone (no GPS plan: see plan options)"],d:"Outside the safe zone?",b:[["Yes","Alert with last location","Pet found"],["No","Walk history","All good"]]},
+ {k:"Book a vet in an emergency",c:"var(--pi)",g:"Get help fast, day or night",r:["Explore services, then Vets","Nearest and open now come first"],d:"Partner hospital?",b:[["Yes","Pick a live slot","Booked, hospital notified"],["No","Tap Call","Owner goes in"]]},
+ {k:"Book pet services",c:"var(--pp)",g:"Grooming or day boarding",r:["Explore services","Choose grooming or day boarding"],s:["Compare by rating, price and distance","Pick a date and slot"],e:"Booked, then rate it after"}];
+
+const STATES=[
+ {id:"HOM-14",k:"No GPS plan",d:"Health and care only. A crown button next to search opens the subscription page, and a sync chip shows the last collar sync.",chip:"Synced 5 min ago",gps:0,multi:0},
+ {id:"HOM-15",k:"GPS plan active",d:"Same home, plus a GPS badge with the pet’s live status. The dot on the pet avatar shows whether the collar is connected.",chip:"GPS · Home zone",gps:1,multi:0},
+ {id:"HOM-16",k:"Two pets",d:"The pet selector opens to switch between Milo and Luna. Everything below follows the selected pet.",chip:"Milo · Luna",gps:1,multi:1}];
+
+const MODULES=[["Onboarding and login","Intro, phone + OTP, collar pairing","ONB-SYNC-PAIR"],["Home","No plan, GPS plan, multi-pet, notifications","HOM-18"],["Health","Vitals, ranges, vaccinations, records","HLT-VITALS"],["AI record scan","Scan a card, review the certificate","SCAN-REVIEW"],["Track","Live map, safe zone, history, walks","TRK-01"],["GPS plan","Plan comparison and subscription","GPS-00"],["Services","Vets, clinic detail, visit request","SRV-A-00"],["Menu and profile","Drawer, pets, bookings, settings","MENU-M1"],["Edge states","No collar, offline, empty states","EMP-01"]];
+
+const KPI={
+ p:{n:"North star: owners correctly understand their pet’s status and know what to do next.",i:[["90%+","Home status understood at first glance","Clarity of the main wellness message","Usability test"],["< 5 sec","Time to understand pet status","How fast owners read Home","Usability test"],["85%+","Collar setup completion","Onboarding usability","P0 pilot"],["70%+","Meaningful alert open rate","Do alerts prompt attention?","P0 pilot"],["85%+","Vaccination records updated on time","Do reminders support logging?","P0 pilot"],["< 30 sec","Time to find an open vet","Speed of nearby-care discovery","Usability test"]]},
+ g:{n:"For early validation, trust and repeat usefulness matter more than scale.",i:[["35%+","Weekly active pet parents","Activated owners returning each week","P0 · Retention"],["30–40%","30-day retention","Owners active again around day 30","P0 · Retention"],["15–20%","GPS plan conversion","Eligible users choosing optional GPS","P1 · GPS"],["10–15%","Service explore-to-request","Requests after browsing services","P1/P2 · Care"],["80%+","Partner booking confirmation","Bookings confirmed by the hospital","P1 · Partners"],["4 / 5","Alert trust score","Owner rating of alert clarity","P0 · Trust"]]}};
+
+/* ===== HELPERS ===== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const paw='<svg viewBox="0 0 24 24"><use href="#i-paw"/></svg>';
+const slot=(id,label)=>IMG[id]?`<div class="slot"><img src="${esc(IMG[id])}" alt="${esc(label||id)} screen" loading="lazy"></div>`:`<div class="slot"><span><b>${esc(id)}</b>${esc(label||"Figma frame")}</span></div>`;
+function seg(el,items,cur,on){el.innerHTML=items.map((x,i)=>`<button aria-pressed="${i===cur}" data-i="${i}">${esc(x)}</button>`).join("");el.onclick=e=>{const b=e.target.closest("button");if(!b)return;el.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));on(+b.dataset.i)};on(cur)}
+
+/* paw texture for bands */
+document.documentElement.style.setProperty("--paw",`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white"><ellipse cx="12" cy="16" rx="5.2" ry="4.4"/><ellipse cx="5" cy="10" rx="2.2" ry="2.8"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="19" cy="10" rx="2.2" ry="2.8"/></svg>')}")`);
+
+/* ===== RENDER ===== */
+$("#stats").innerHTML=STATS.map(s=>`<div class="stat reveal"><div class="big">${s.v}</div><p>${s.t}</p><small>${s.s}</small></div>`).join("");
+const mx=Math.max(...PETS.map(p=>p.v));
+$("#petBars").innerHTML=PETS.map(p=>`<div class="${p.f?"f":""}" data-h="${p.v/mx*100}" style="height:0"><span>${p.v}M</span><i>${p.y}${p.f?" (f)":""}</i></div>`).join("");
+
+/* competitors */
+let curP=0;
+function drawProd(i){curP=i;const p=PRODUCTS[i];
+ $("#prodRow").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ $("#prodDet").innerHTML=`<div><div class="hint">${paw}${esc(p.g)}</div><h4 style="font-size:26px">${esc(p.n)}</h4><p style="margin-top:8px;font-size:17px">${esc(p.o)}</p></div><dl class="kv">${p.kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+ $$("#needMx [data-c]").forEach(c=>c.classList.toggle("sel",+c.dataset.c===i));}
+$("#prodRow").innerHTML=PRODUCTS.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${esc(p.n)}<small>${esc(p.g)}</small></button>`).join("");
+$("#prodRow").onclick=e=>{const b=e.target.closest("button");if(b)drawProd(+b.dataset.i)};
+$("#needMx").innerHTML=`<thead><tr class="grp"><th></th><th colspan="5">Smart collars</th><th colspan="5">Care apps and tags</th></tr><tr><th>Everyday need</th>${PRODUCTS.map((p,i)=>`<th data-c="${i}">${esc(p.n)}</th>`).join("")}</tr></thead><tbody>${NEEDS.map(([n,v])=>`<tr><td>${esc(n)}</td>${v.split(" ").map((c,i)=>`<td data-c="${i}"><span class="ic ${c}" aria-label="${c}">${SYM[c]}</span></td>`).join("")}</tr>`).join("")}</tbody>`;
+drawProd(0);
+
+/* people */
+$("#people").innerHTML=PEOPLE.map(p=>`<div class="person reveal">${IMG[p.id]?`<div class="pop"><img src="${esc(IMG[p.id])}" alt="${esc(p.alt)}" loading="lazy"></div>`:`<svg class="av" viewBox="0 0 120 120" aria-hidden="true"><use href="#${p.a}"/></svg>`}<b>${p.id}</b><span class="meta">${esc(p.p)} · ${esc(p.c)}</span><q>${esc(p.q)}</q></div>`).join("");
+
+/* affinity */
+const rots=["-1.5deg","1deg","-.5deg","1.8deg","-1deg",".6deg"];let ri=0;
+$("#wall").innerHTML=THEMES.map(g=>`<div class="col"><h4>${esc(g.g)}</h4>${g.i.map(([t,n])=>`<div class="sticky" data-n="${n}" style="--rot:${rots[ri++%6]}">${esc(t)}<div class="cnt" aria-label="${n} of 5 owners">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</div></div>`).join("")}</div>`).join("");
+$("#affSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#affSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));const m=+b.dataset.min;$$(".sticky").forEach(s=>s.classList.toggle("dim",+s.dataset.n<m))};
+
+$("#synTbl").innerHTML=`<thead><tr><th>Owner need</th><th>Raised by</th><th>Design response</th><th>Where it lives</th></tr></thead><tbody>${SYN.map(r=>`<tr><td>${r[0]}</td><td><span class="pill">${r[1]}</span></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody>`;
+$("#needs4").innerHTML=NEEDS4.map(n=>`<div class="reveal"><small>${n[0]}</small><b>${n[1]}</b>${n[2]}</div>`).join("");
+
+/* personas */
+$("#pcar").innerHTML=PERSONAS.map(p=>`<div class="pcard"><div class="who">${IMG[p.img]?`<img class="pimg" src="${esc(IMG[p.img])}" alt="${esc(p.n)}, persona portrait">`:`<div class="pimg ph"><span><b>${esc(p.img)}</b>Portrait with pet</span></div>`}<h4>${esc(p.n)}</h4><small style="color:var(--soft);font-weight:700">${esc(p.meta)}</small></div><div><div class="tagl">${esc(p.tag)}</div><p style="margin:6px 0 0">${esc(p.bio)}</p><blockquote>${esc(p.q)}</blockquote><div class="pcols"><div><h5>What matters</h5><ul>${p.m.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h5>What gets in the way</h5><ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div><div><h5>What the design must do</h5><ul>${p.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div><p class="note" style="margin-top:12px">Based on: ${esc(p.src)}</p></div></div>`).join("");
+(()=>{const c=$("#pcar"),cards=[...c.children],dots=$("#pdots");
+ dots.innerHTML=cards.map((_,i)=>`<button aria-label="Show ${esc(PERSONAS[i].n)}" data-i="${i}"></button>`).join("");
+ let cur=0;const go=i=>{cur=(i+cards.length)%cards.length;c.scrollTo({left:cards[cur].offsetLeft-c.offsetLeft,behavior:"smooth"});mark()};
+ const mark=()=>dots.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-current",j===cur));
+ dots.onclick=e=>{const b=e.target.closest("button");if(b)go(+b.dataset.i)};
+ $$(".cnav .chev").forEach(b=>b.onclick=()=>go(cur+ +b.dataset.d));
+ let t;c.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{let best=0,bd=1e9;cards.forEach((k,j)=>{const dd=Math.abs(k.offsetLeft-c.offsetLeft-c.scrollLeft);if(dd<bd){bd=dd;best=j}});cur=best;mark()},80)},{passive:true});
+ mark();})();
+
+$("#hmw").innerHTML=HMW.map((h,i)=>`<button aria-expanded="false"><small class="lab" style="font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)">0${i+1} · ${h[0]}</small><b>${esc(h[1])}</b><span class="where">Lives in: ${esc(h[2])}</span></button>`).join("");
+$("#hmw").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")};
+$("#goalTbl").innerHTML=`<thead><tr><th>#</th><th>What we want to achieve</th><th>How the design helps</th><th>IA areas</th></tr></thead><tbody>${GOALS.map((g,i)=>`<tr><td>0${i+1}</td><td><b>${g[0]}</b></td><td>${g[1]}</td><td><span class="pill">${g[2]}</span></td></tr>`).join("")}</tbody>`;
+$("#swotG").innerHTML=SWOT.map(q=>`<div class="sq ${q.k} reveal"><span class="L">${q.L}</span><h4>${q.t}</h4><small>${q.s}</small><ul>${q.i.map(([t,r])=>`<li>${esc(t)}<span class="t">${r}</span></li>`).join("")}</ul></div>`).join("");
+
+/* ideate */
+$("#pool").innerHTML=IDEAS.map((t,i)=>`<div class="theme reveal ${t.sp?"spec":""}"><h4>0${i+1} · ${esc(t.t)}</h4><div class="chipz">${t.i.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`).join("");
+$("#quad").innerHTML=QUAD.map((q,i)=>`<div class="qd ${q.c} reveal"><small>0${i+1} · ${q.s}</small><h4>${q.t}</h4><ul>${q.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+$("#filter").innerHTML=FILTERS.map(f=>`<div><b>${f[0]}</b>${f[1]}</div>`).join("");
+$("#lanes").innerHTML=MVP.map(l=>`<div class="lane ${l.p.toLowerCase()} reveal"><div class="p">${l.p}</div><h4>${l.t}</h4><small>${l.s}</small><ul>${l.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+
+/* IA */
+$("#iaNav").innerHTML=IA.map((t,i)=>`<button class="${t.plus?"plus":""}" aria-pressed="${i===0}" data-i="${i}" aria-label="${t.plus?"Add":t.k}"><i>${t.plus?"+":""}</i>${t.plus?"Add":t.k}</button>`).join("");
+function drawIA(i){const t=IA[i];$$("#iaNav button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+ $("#iaTitle").textContent=t.plus?"Add":t.k;
+ $("#iaBody").innerHTML=t.w.map((w,j)=>`<div class="wf ${j===0&&!t.plus?"dark":""}">${esc(w)}<div class="ln" style="width:${80-j*12}%"></div>${j===1?'<div class="row"><span></span><span></span><span></span></div>':""}</div>`).join("");
+ $("#iaInfo").innerHTML=`<div class="hint">${paw}Tap the tabs in the phone</div><h4>${t.plus?"The plus button":esc(t.k)}</h4><p style="font-size:17px">${esc(t.d)}</p><ul>${t.c.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h4 style="font-size:18px;margin-top:18px">Profile icon → menu</h4><p style="color:var(--soft);margin:4px 0 0">Utility and account routes live here, not in a fifth tab.</p><div class="menu">${MENU.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join("")}</div>`;}
+$("#iaNav").onclick=e=>{const b=e.target.closest("button");if(b)drawIA(+b.dataset.i)};drawIA(0);
+
+/* flows */
+{const L=(f,i,r,cls,html)=>`<div class="fL${i+1} r${r} ${cls}" style="--c:${f.c}">${html}</div>`;
+ const lane=(f,i)=>{let o=`<div class="fL${i+1} flbg reveal" style="--c:${f.c}"></div>`;
+  o+=L(f,i,1,"lh",`<span>${i+1}</span><div><b>${esc(f.k)}</b><small>${esc(f.g)}</small></div>`);
+  o+=L(f,i,2,"fn",esc(f.r[0]))+L(f,i,3,"fn arr",esc(f.r[1]));
+  if(f.d){o+=L(f,i,4,"fn dec arr",`<b>?</b>${esc(f.d)}`);
+   o+=L(f,i,5,"fpair fsplit",f.b.map(x=>`<div class="fbr"><span class="fyn">${x[0]}</span><div class="fn arr">${esc(x[1])}</div></div>`).join(""));
+   o+=L(f,i,6,"fpair",f.b.map(x=>`<div class="fn end arr">${esc(x[2])}</div>`).join(""));}
+  else{o+=L(f,i,4,"fn arr",esc(f.s[0]))+L(f,i,5,"fn arr long",esc(f.s[1]))+L(f,i,6,"fn end arr",esc(f.e));}
+  return o};
+ $("#fchart").innerHTML=`<div class="fstart"><div class="fn home"><svg viewBox="0 0 945 665"><use href="#logo"/></svg>Home</div></div><div class="flanes">${FLOWS.map(lane).join("")}</div>`;}
+
+/* home states */
+function homeScr(s){const pet=`<span style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 120 120" width="26" height="26"><use href="#dog"/></svg>Milo<i style="width:8px;height:8px;border-radius:50%;background:${s.gps?"#14A39A":"#C9B6A4"};display:inline-block"></i>${s.multi?' ▾':''}</span>`;
+ return `<div class="top">${pet}<span>${s.gps?'<span class="pill">GPS</span>':'<span class="pill">♛ Premium</span>'} 🔔</span></div><div class="body">${s.multi?`<div class="wf" style="display:flex;gap:8px;align-items:center"><svg viewBox="0 0 120 120" width="30" height="30"><use href="#dog"/></svg>Milo<span style="margin-left:auto;display:flex;gap:6px;align-items:center"><svg viewBox="0 0 120 120" width="30" height="30"><use href="#cat"/></svg>Luna</span></div>`:""}<div style="font:600 18px Fredoka">Good morning<br><span style="color:var(--teal)">Milo is doing well</span></div><span class="pill" style="align-self:flex-start">${s.chip}</span><div class="wf dark">7-day pattern<div class="row">${[40,60,55,70,50,65,75].map(h=>`<span style="height:${h*.5}px;align-self:flex-end;background:#14A39A;border:0"></span>`).join("")}</div></div><div class="wf">Today’s care<div class="row"><span>Food</span><span>Water</span><span>Kcal</span></div></div><div class="wf">Rabies booster in 5 days<div class="ln" style="width:60%"></div></div><div class="wf">Explore services<div class="row"><span>Vets</span><span>Walk</span><span>Shop</span></div></div></div><div class="nav">${["Home","Health","+","Track","Services"].map((k,i)=>`<button ${i===0?'aria-pressed="true"':''} class="${k==="+"?"plus":""}" tabindex="-1"><i>${k==="+"?"+":""}</i>${k==="+"?"Add":k}</button>`).join("")}</div>`;}
+const SCREENS=[
+ {k:"Home",d:"The pet’s day at a glance, built like a fitness tracker rather than a pet app.",p:["7-day pattern card shows if today looks normal","Today’s care: food, water and calories","Next vaccine due and nearby services","GPS badge only on the GPS plan; pet selector for more than one pet"]},
+ {k:"Health tracking",d:"Answers “is my pet okay?” without raw numbers.",p:["Vitals shown as good, okay or needs attention against the pet’s usual pattern","7-day and 30-day range toggle","Vaccination records with due dates and reminders","Scan a paper vaccine card instead of typing it in"]},
+ {k:"Location tracking",d:"Where the pet is now, and where it has been.",p:["Live map with a safe zone","Alert with the last location when the pet leaves the zone","Walk history by day: route, time and distance","Owners without the GPS plan see the plan options"]},
+ {k:"Services",d:"One place to find and book care.",p:["Vets sorted by nearest and open now","Partner hospitals: book a live slot; every clinic: Call","Grooming and day boarding with ratings, price and distance","Bookings tracked from the profile menu"]}];
+seg($("#scrSeg"),SCREENS.map(s=>s.k),0,i=>{const s=SCREENS[i];$("#scrInfo").innerHTML=`<h4 style="font-size:24px">${esc(s.k)}</h4><p style="font-size:17px">${esc(s.d)}</p><ul class="scrlist">${s.p.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`});
+
+
+/* KPIs */
+function drawK(k){const d=KPI[k];$("#kpiG").innerHTML=d.i.map(x=>`<div class="kpi"><span class="v">${x[0]}</span><b>${esc(x[1])}</b><small>${esc(x[2])}</small><span class="pill">${esc(x[3])}</span></div>`).join("");$("#north").textContent=d.n}
+$("#kpiSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$$("#kpiSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawK(b.dataset.k)};drawK("p");
+
+/* ===== NAV: trail + pill bar ===== */
+const blks=$$(".blk[data-phase]");
+$("#trail").insertAdjacentHTML("beforeend",PHASES.map(p=>`<li class="stop ph-${p.k}" data-k="${p.k}"><a href="#${p.id}">${p.t}</a><ul>${blks.filter(b=>b.dataset.phase===p.k).map(b=>`<li><a href="#${b.id}" data-b="${b.id}">${esc(b.dataset.title)}</a></li>`).join("")}</ul></li>`).join(""));
+$("#pillbar").innerHTML=`<a class="lg" href="#cover"><svg viewBox="0 0 945 665"><use href="#logo"/></svg>PetSync</a>`+PHASES.map(p=>`<a class="ph-${p.k}" href="#${p.id}" data-k="${p.k}">${p.t}</a>`).join("");
+$$(".band").forEach(b=>{b.querySelector(".chips").innerHTML=blks.filter(x=>x.dataset.phase===b.dataset.phase).map(x=>`<a href="#${x.id}">${esc(x.dataset.title)}</a>`).join("")});
+
+let lock=null;
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=document.getElementById(a.getAttribute("href").slice(1));if(!el)return;
+ if(el.classList.contains("band"))lock={ph:el.dataset.phase,bk:null};else if(el.classList.contains("blk")&&el.dataset.phase)lock={ph:el.dataset.phase,bk:el.id};else{lock=null;return}
+ requestAnimationFrame(()=>onScroll());});
+["wheel","touchstart","keydown"].forEach(t=>window.addEventListener(t,()=>{if(lock){lock=null}},{passive:true}));
+const marks=[...$$(".band"),...blks].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);
+function onScroll(){
+ const y=window.scrollY+window.innerHeight*.35;let ph=null,bk=null;
+ for(const m of marks){if(m.getBoundingClientRect().top+window.scrollY<=y){if(m.classList.contains("band")){ph=m.dataset.phase;bk=null}else{bk=m.id;ph=m.dataset.phase}}}
+ if(lock){ph=lock.ph;bk=lock.bk}
+ $$(".stop").forEach(s=>s.classList.toggle("on",s.dataset.k===ph));
+ $$(".stop li a").forEach(a=>a.classList.toggle("on",a.dataset.b===bk));
+ $$("#pillbar a[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===ph));
+ const tr=$("#trail"),tgt=$(".stop li a.on")||$(".stop.on>a");
+ let y0=12;if(tgt){const r=tgt.getBoundingClientRect(),t=tr.getBoundingClientRect();y0=r.top-t.top+r.height/2;}
+ $("#trailFill").style.height=Math.max(0,y0-6)+"px";$("#walker").style.top=(y0-17)+"px";
+ const rail=$(".rail");if(tgt&&rail.scrollHeight>rail.clientHeight){const r=tgt.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-60)rail.scrollTop+=r.top-innerHeight/2;}
+ const on=$("#pillbar a.on");if(on&&getComputedStyle($("#pillbar")).display!=="none"){const pb=$("#pillbar");if(on.offsetLeft<pb.scrollLeft||on.offsetLeft+on.offsetWidth>pb.scrollLeft+pb.clientWidth)pb.scrollLeft=on.offsetLeft-60}
+}
+let tk=0;window.addEventListener("scroll",()=>{if(!tk){tk=1;requestAnimationFrame(()=>{onScroll();tk=0})}},{passive:true});onScroll();
+
+/* reveal + bars */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+$$(".reveal").forEach(el=>io.observe(el));
+const bio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll("div[data-h]").forEach(d=>d.style.height=d.dataset.h+"%");bio.disconnect()}}),{threshold:.3});
+bio.observe($("#petBars"));
+
+/* paw-print cursor trail */
+if(matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+ let lx=0,ly=0,side=1;
+ document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;
+  const dx=e.clientX-lx,dy=e.clientY-ly;if(dx*dx+dy*dy<1600)return;
+  const ang=Math.atan2(dy,dx)*180/Math.PI+90;lx=e.clientX;ly=e.clientY;side=-side;
+  const rad=ang*Math.PI/180,off=7*side,p=document.createElement("i");p.className="ptrail";
+  p.style.left=(e.clientX+Math.cos(rad)*off)+"px";p.style.top=(e.clientY+Math.sin(rad)*off)+"px";
+  p.style.setProperty("--r",`rotate(${ang}deg)`);document.body.appendChild(p);setTimeout(()=>p.remove(),1150);
+ },{passive:true});
+}
+</script>
+</body>
+</html>
