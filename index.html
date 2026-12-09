@@ -237,6 +237,8 @@ details.dig .body{padding:0 18px 18px}
 #lofi .phone:after{content:"";position:absolute;top:32px;left:50%;transform:translateX(24px);width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4a6a8a,#16202b);z-index:3}
 #lofi .phone .scr.soon{height:auto;aspect-ratio:9/19.5;border-radius:36px;width:100%}
 #lofi .states>div:first-child{position:relative}
+p,li,q,small,.sub,.note{text-wrap:pretty;hyphens:manual}
+h1,h2,h3,h4{text-wrap:balance}
 .takeaway{position:relative;margin:26px 0 0;padding:14px 18px 14px 20px;border-left:5px solid var(--c,var(--pd));background:color-mix(in srgb,var(--c,var(--pd)) 8%,#fff);border-radius:0 14px 14px 0}
 .takeaway small{display:block;font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--pd));margin-bottom:4px}
 .takeaway p{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
@@ -561,7 +563,7 @@ footer{padding:26px 0 40px;text-align:center;color:var(--soft);font-size:13px}
     <div class="letter reveal">
       <p>I’m a pet lover. It started with caring for street dogs near home, and later I adopted a native cat. When she needed care, I struggled to find a nearby hospital and to know whether it was even open. I wasn’t clear on which vaccines she needed or when. Searching Google and asking ChatGPT gave me pieces, never one clear page.</p>
       <p>Friends with pets had the same story: missed vaccine dates, worry about where their dog had wandered, and no reliable way to find a good doctor. Everything was scattered across apps, phone reminders and word of mouth.</p>
-      <p>So I visited local pet stores and small vet clinics and asked about their side. They told me they struggle to be seen, even in their own neighbourhood, and depend on calls and walk-ins.</p>
+      <p>So I visited local pet stores and small vet clinics and asked about their side. They told me they struggle to be seen, even in their own neighbourhood, and depend on calls and walk&#8209;ins.</p>
       <p class="sig">Manish, designer</p>
     </div>
     <div>
@@ -1069,7 +1071,7 @@ $("#pcar").innerHTML=PERSONAS.map(p=>`<div class="pcard"><div class="who">${IMG[
 $("#hmw").innerHTML=HMW.map((h,i)=>`<button aria-expanded="false"><small class="lab" style="font:800 11px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--c)">0${i+1} · ${h[0]}</small><b>${esc(h[1])}</b><span class="where">Lives in: ${esc(h[2])}</span></button>`).join("");
 $("#hmw").onclick=e=>{const b=e.target.closest("button");if(b)b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")};
 $("#goalTbl").innerHTML=`<thead><tr><th>#</th><th>What we want to achieve</th><th>How the design helps</th><th>IA areas</th></tr></thead><tbody>${GOALS.map((g,i)=>`<tr><td>0${i+1}</td><td><b>${g[0]}</b></td><td>${g[1]}</td><td><span class="pill">${g[2]}</span></td></tr>`).join("")}</tbody>`;
-$("#swotG").innerHTML=SWOT.map(q=>`<div class="sq ${q.k} reveal"><span class="L">${q.L}</span><h4>${q.t}</h4><small>${q.s}</small><ul>${q.i.map(([t,r])=>`<li>${esc(t)}<span class="t">${r}</span></li>`).join("")}</ul></div>`).join("");
+$("#swotG").innerHTML=SWOT.map(q=>`<div class="sq ${q.k} reveal"><span class="L">${q.L}</span><h4>${q.t}</h4><small>${q.s}</small><ul>${q.i.map(([t,r])=>`<li>${(()=>{const w=esc(t).split(" "),l=w.pop();return w.join(" ")+` <span style="white-space:nowrap">${l}<span class="t">${r}</span></span>`})()}</li>`).join("")}</ul></div>`).join("");
 
 /* ideate */
 $("#pool").innerHTML=IDEAS.map((t,i)=>`<div class="theme reveal ${t.sp?"spec":""}"><h4>0${i+1} · ${esc(t.t)}</h4><div class="chipz">${t.i.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`).join("");
